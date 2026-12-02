@@ -53,3 +53,24 @@ AVISOS = {
     "url": os.getenv("NTFY_URL", "https://ntfy.sh"),
     "timeout_s": 10,
 }
+
+# AGENTE DE IA (pasta agente/) — um ANALISTA, nunca um operador.
+# Ele lê as métricas e as manchetes, escreve o relatório diário e dá uma opinião em "modo sombra"
+# que fica gravada e NUNCA é executada. Fala com um modelo local pelo Ollama, por HTTP.
+#  modelo ......... qual modelo o Ollama deve usar (veja pesquisa/agente/RESULTADO_MODELOS.md)
+#  url ............ onde o Ollama escuta; sempre 127.0.0.1, nunca aberto pra rede
+#  timeout_s ...... quanto esperar o modelo pensar. No i5 do HEIMDALL uma rodada demora minutos
+#  num_thread ..... núcleos entregues ao modelo (o HEIMDALL tem 4)
+#  num_ctx ........ tamanho da janela: as métricas + umas 40 manchetes cabem em 8k
+#  max_manchetes .. teto de manchetes por rodada (corta o prompt e o tempo)
+#  pasta_dados .... manchetes do dia, lista de vistas e o sombra.jsonl (fora do git)
+AGENTE = {
+    "modelo": os.getenv("AGENTE_MODELO", "qwen3.5:4b"),
+    "url": os.getenv("OLLAMA_URL", "http://127.0.0.1:11434"),
+    "timeout_s": int(os.getenv("AGENTE_TIMEOUT_S", "900")),
+    "num_thread": int(os.getenv("AGENTE_THREADS", "4")),
+    "num_ctx": 8192,
+    "keep_alive": "5m",
+    "max_manchetes": 40,
+    "pasta_dados": os.getenv("AGENTE_DADOS", "agente/dados"),
+}

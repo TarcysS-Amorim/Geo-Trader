@@ -1,0 +1,165 @@
+{
+ "coletado_em": "2026-12-02 03:41:45 UTC",
+ "quantas": 30,
+ "por_fonte": {
+  "g1": 5,
+  "aljazeera": 5,
+  "cnbc": 5,
+  "cointelegraph": 5,
+  "bbc": 3,
+  "infomoney": 2,
+  "coindesk": 5
+ },
+ "manchetes": [
+  {
+   "fonte": "g1",
+   "titulo": "Calendário de dezembro 2026: veja datas de pagamento do INSS, Bolsa Família, pé-de-meia e mais",
+   "ts": 1796191202
+  },
+  {
+   "fonte": "g1",
+   "titulo": "Mega-Sena 3093 acumula e prêmio vai a R$ 96 milhões; confira os números sorteados",
+   "ts": 1796180658
+  },
+  {
+   "fonte": "aljazeera",
+   "titulo": "Canada reveals 125,000 global affairs files were breached in cyberattacks",
+   "ts": 1796178562
+  },
+  {
+   "fonte": "cnbc",
+   "titulo": "Senate banking chair ‘prepared to compel’ Lutnick to testify on Nvidia after he backs out",
+   "ts": 1796178522
+  },
+  {
+   "fonte": "aljazeera",
+   "titulo": "Two explosions rock Mexico’s Zacatecas state amid cartel turf war",
+   "ts": 1796176012
+  },
+  {
+   "fonte": "cointelegraph",
+   "titulo": "Amazon enters open-weight AI race with first frontier model, Ergo",
+   "ts": 1796175779
+  },
+  {
+   "fonte": "bbc",
+   "titulo": "Could hackers take control of your car?",
+   "ts": 1796172582
+  },
+  {
+   "fonte": "aljazeera",
+   "titulo": "UN General Assembly urges end to Israel’s ‘unlawful presence’ in Palestine",
+   "ts": 1796170697
+  },
+  {
+   "fonte": "infomoney",
+   "titulo": "Dia de Sorte: confira o resultado do concurso 1361 sorteado nesta terça (1º)",
+   "ts": 1796170655
+  },
+  {
+   "fonte": "infomoney",
+   "titulo": "Quina, concurso 7175: confira o resultado sorteado nesta terça (1)",
+   "ts": 1796170412
+  },
+  {
+   "fonte": "aljazeera",
+   "titulo": "Iran war live: Saudi Arabia, Qatar sign defence pact for joint coordination",
+   "ts": 1796169600
+  },
+  {
+   "fonte": "cointelegraph",
+   "titulo": "Warren Buffett, billionaire investor and Berkshire icon, dies at 96",
+   "ts": 1796167413
+  },
+  {
+   "fonte": "aljazeera",
+   "titulo": "Yemeni government forces attack Houthi-held territory as battles spread",
+   "ts": 1796165894
+  },
+  {
+   "fonte": "cointelegraph",
+   "titulo": "Here’s what happened in crypto today",
+   "ts": 1796165317
+  },
+  {
+   "fonte": "cointelegraph",
+   "titulo": "Fed’s Bowman warns stablecoin rules may miss GENIUS Act start date",
+   "ts": 1796163941
+  },
+  {
+   "fonte": "coindesk",
+   "titulo": "U.S. Senate committee signs off on Trump's SEC picks on way to final confirmation",
+   "ts": 1796163702
+  },
+  {
+   "fonte": "cointelegraph",
+   "titulo": "Binance admits delay in firing executive over suspicious transfers",
+   "ts": 1796163181
+  },
+  {
+   "fonte": "cnbc",
+   "titulo": "Crypto may have grown up, but the Trump token crash shows a Wild West flavor remains",
+   "ts": 1796162938
+  },
+  {
+   "fonte": "g1",
+   "titulo": "Setor de carnes do Mercosul rebate Macron após fala sobre 'carne dopada' e defende produção brasileira",
+   "ts": 1796161034
+  },
+  {
+   "fonte": "bbc",
+   "titulo": "Jensen Huang tells US Congress he doesn't believe he gave sensitive information to alleged China spy",
+   "ts": 1796159426
+  },
+  {
+   "fonte": "g1",
+   "titulo": "Trabuco fala pela primeira vez após indicação para a Fazenda",
+   "ts": 1796155194
+  },
+  {
+   "fonte": "cnbc",
+   "titulo": "Trump’s immigration crackdown is slowing the economy and shrinking the population, report says",
+   "ts": 1796155058
+  },
+  {
+   "fonte": "g1",
+   "titulo": "Tarifa Social de Energia: Aneel prorroga para abril de 2027 prazo para regularizar dados",
+   "ts": 1796153147
+  },
+  {
+   "fonte": "cnbc",
+   "titulo": "Black Friday and Cyber Monday spending stays strong despite inflation",
+   "ts": 1796148970
+  },
+  {
+   "fonte": "cnbc",
+   "titulo": "Amazon releases open-weight AI model as potential China crackdown looms",
+   "ts": 1796147101
+  },
+  {
+   "fonte": "coindesk",
+   "titulo": "WLFI surges as Trump-backed World Liberty Financial cuts ties with Dolomite lending pool",
+   "ts": 1796143853
+  },
+  {
+   "fonte": "bbc",
+   "titulo": "Below-inflation public sector pay would be a 'disgrace', union says",
+   "ts": 1796143614
+  },
+  {
+   "fonte": "coindesk",
+   "titulo": "Binance executive handled funds linked to drug traffickers after $4.3 billion U.S. settlement: Report",
+   "ts": 1796141879
+  },
+  {
+   "fonte": "coindesk",
+   "titulo": "Nvidia’s Huang pushes back on China spy concerns ahead of closed-door Congress meeting",
+   "ts": 1796139483
+  },
+  {
+   "fonte": "coindesk",
+   "titulo": "Ripple’s dollar stablecoin overtakes Trump-linked equivalent, builds a $280 million lead",
+   "ts": 1796137578
+  }
+ ]
+}

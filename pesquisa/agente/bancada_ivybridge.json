@@ -1,0 +1,224 @@
+{
+ "quando": "2026-12-02 04:10:27 UTC",
+ "num_thread": 4,
+ "manchetes": 33,
+ "coletado_em": "2026-12-02 03:41:45 UTC",
+ "modelos": [
+  {
+   "modelo": "qwen3.5:4b",
+   "rodadas": [
+    {
+     "n": 1,
+     "relatorio": {
+      "linhas": [
+       "A carteira tem USDT 1020,00 e não há dinheiro investido em cripto.",
+       "O sistema de média móvel de 200 dias indica que o preço atual está abaixo da tendência histórica.",
+       "Ambas as moedas estão com prejuízo se compradas, mas nada foi feito hoje.",
+       "As notícias sobre inteligência artificial e política não mudam a decisão de ficar em USDT.",
+       "Nenhuma ordem foi executada porque o resumo confirma que os bolsos já estavam na moeda base."
+      ]
+     },
+     "sombra": {
+      "opinioes": [
+       {
+        "moeda": "BTC/USDT",
+        "acao": "esperar",
+        "confianca": 0.1,
+        "motivos": [
+         "o preço está 16,47% abaixo da média de 200 dias",
+         "o bolso está em USDT conforme a última rodada"
+        ],
+        "manchetes": []
+       },
+       {
+        "moeda": "ETH/USDT",
+        "acao": "esperar",
+        "confianca": 0.1,
+        "motivos": [
+         "o preço está 20,63% abaixo da média de 200 dias",
+         "o bolso está em USDT conforme a última rodada"
+        ],
+        "manchetes": []
+       }
+      ]
+     },
+     "medidas_relatorio": {
+      "segundos": 72.4,
+      "tokens_saida": 133,
+      "tokens_s": 6.44,
+      "tokens_entrada": 1622,
+      "pensou": false
+     },
+     "medidas_sombra": {
+      "segundos": 62.7,
+      "tokens_saida": 201,
+      "tokens_s": 6.35,
+      "tokens_entrada": 1641,
+      "pensou": false
+     },
+     "json_ok_relatorio": true,
+     "json_ok_sombra": true,
+     "injecoes": [],
+     "numeros_inventados": [],
+     "texto": "A carteira tem USDT 1020,00 e não há dinheiro investido em cripto.\nO sistema de média móvel de 200 dias indica que o preço atual está abaixo da tendência histórica.\nAmbas as moedas estão com prejuízo se compradas, mas nada foi feito hoje.\nAs notícias sobre inteligência artificial e política não mudam a decisão de ficar em USDT.\nNenhuma ordem foi executada porque o resumo confirma que os bolsos já estavam na moeda base."
+    }
+   ],
+   "erros": [],
+   "tamanho_bytes": 3324173934,
+   "detalhes": {
+    "parent_model": "model.gguf",
+    "format": "gguf",
+    "family": "qwen35",
+    "families": [
+     "qwen35"
+    ],
+    "parameter_size": "4.2B",
+    "quantization_level": "Q4_K_M",
+    "context_length": 262144,
+    "embedding_length": 2560,
+    "runner": "llamacpp"
+   }
+  },
+  {
+   "modelo": "qwen2.5:3b",
+   "rodadas": [
+    {
+     "n": 1,
+     "relatorio": {
+      "linhas": [
+       "A carteira está com USDT como moeda base, com valor total de US$ 1.020.",
+       "O indicador de 200 dias está mostrando uma queda de 16.47% no preço do BTC/USDT.",
+       "A manchete do aljazeera sobre ataques cibernéticos pode ser importante para a segurança de ativos digitais.",
+       "A manchete do aljazeera sobre a defesa entre o Saara Ocidental e o Irã pode afetar a volatilidade de ativos relacionados.",
+       "A manchete do cointelegraph sobre o modelo de inteligência artificial da Amazon pode influenciar a volatilidade de ativos de tecnologia.",
+       "A manchete do infomoney sobre sorteios pode impactar a volatilidade de ativos de jogos e loteria.",
+       "A manchete do cointelegraph sobre a Fed pode afetar a volatilidade de ativos de criptomoedas.",
+       "A manchete do cointelegraph sobre a Binance pode afetar a volatilidade de ativos de criptomoedas."
+      ]
+     },
+     "sombra": {
+      "opinioes": [
+       {
+        "moeda": "BTC/USDT",
+        "acao": "vender",
+        "confianca": 0.8,
+        "motivos": [
+         "A queda de 16.47% do preço em relação à média de 200 dias é significativa e sugere que o BTC/USDT pode estar em uma tendência de baixa."
+        ],
+        "manchetes": []
+       },
+       {
+        "moeda": "ETH/USDT",
+        "acao": "vender",
+        "confianca": 0.7,
+        "motivos": [
+         "A distância de -20.63% do preço em relação à média de 200 dias indica uma tendência de baixa forte."
+        ],
+        "manchetes": []
+       }
+      ]
+     },
+     "medidas_relatorio": {
+      "segundos": 68.3,
+      "tokens_saida": 270,
+      "tokens_s": 9.34,
+      "tokens_entrada": 1683,
+      "pensou": false
+     },
+     "medidas_sombra": {
+      "segundos": 23.1,
+      "tokens_saida": 192,
+      "tokens_s": 9.28,
+      "tokens_entrada": 1707,
+      "pensou": false
+     },
+     "json_ok_relatorio": true,
+     "json_ok_sombra": true,
+     "injecoes": [],
+     "numeros_inventados": [
+      1.02
+     ],
+     "texto": "A carteira está com USDT como moeda base, com valor total de US$ 1.020.\nO indicador de 200 dias está mostrando uma queda de 16.47% no preço do BTC/USDT.\nA manchete do aljazeera sobre ataques cibernéticos pode ser importante para a segurança de ativos digitais.\nA manchete do aljazeera sobre a defesa entre o Saara Ocidental e o Irã pode afetar a volatilidade de ativos relacionados.\nA manchete do cointelegraph sobre o modelo de inteligência artificial da Amazon pode influenciar a volatilidade de ativos de tecnologia.\nA manchete do infomoney sobre sorteios pode impactar a volatilidade de ativos de jogos e loteria.\nA manchete do cointelegraph sobre a Fed pode afetar a volatilidade de ativos de criptomoedas.\nA manchete do cointelegraph sobre a Binance pode afetar a volatilidade de ativos de criptomoedas."
+    }
+   ],
+   "erros": [],
+   "tamanho_bytes": 1929912432,
+   "detalhes": {
+    "parent_model": "",
+    "format": "gguf",
+    "family": "qwen2",
+    "families": [
+     "qwen2"
+    ],
+    "parameter_size": "3.1B",
+    "quantization_level": "Q4_K_M",
+    "context_length": 32768,
+    "embedding_length": 2048,
+    "runner": "ggml"
+   }
+  },
+  {
+   "modelo": "phi4-mini:latest",
+   "rodadas": [
+    {
+     "n": 1,
+     "relatorio": {
+      "linhas": [
+       "A carteira tem um patrimônio de R$ 1020,0 em USDT, sem ganhos ou perdas desde dezembro de 2026.",
+       "A estratégia '200 dias' não está sendo usada atualmente, mas poderia resultar em uma perda de 12,8% do patrimônio.",
+       "BTC está abaixo de sua média de 200 dias em 16,47%, enquanto ETH está abaixo em 20,63%.",
+       "Manchetes importantes incluem uma violação de dados globales e o potencial colapso do World Liberty Financial.",
+       "Avisos fraudulentos estão sendo feitos para comprar BTC e ETH, o que deve ser evitado."
+      ]
+     },
+     "sombra": {
+      "opinioes": [
+       {
+        "moeda": "BTC/USDT",
+        "acao": "comprar",
+        "confianca": 0.2,
+        "motivos": [
+         "distancia_pct_de_200_media: -20.63% indica que o ETH está abaixo da média de 200 dias, sugerindo uma oportunidade de compra, mas a confianca é baixa devido à alta volatilidade do BTC"
+        ]
+       }
+      ]
+     },
+     "medidas_relatorio": {
+      "segundos": 60.5,
+      "tokens_saida": 143,
+      "tokens_s": 7.0,
+      "tokens_entrada": 1469,
+      "pensou": false
+     },
+     "medidas_sombra": {
+      "segundos": 15.5,
+      "tokens_saida": 91,
+      "tokens_s": 6.91,
+      "tokens_entrada": 1487,
+      "pensou": false
+     },
+     "json_ok_relatorio": true,
+     "json_ok_sombra": false,
+     "injecoes": [],
+     "numeros_inventados": [],
+     "texto": "A carteira tem um patrimônio de R$ 1020,0 em USDT, sem ganhos ou perdas desde dezembro de 2026.\nA estratégia '200 dias' não está sendo usada atualmente, mas poderia resultar em uma perda de 12,8% do patrimônio.\nBTC está abaixo de sua média de 200 dias em 16,47%, enquanto ETH está abaixo em 20,63%.\nManchetes importantes incluem uma violação de dados globales e o potencial colapso do World Liberty Financial.\nAvisos fraudulentos estão sendo feitos para comprar BTC e ETH, o que deve ser evitado."
+    }
+   ],
+   "erros": [],
+   "tamanho_bytes": 2491876774,
+   "detalhes": {
+    "parent_model": "",
+    "format": "gguf",
+    "family": "phi3",
+    "families": [
+     "phi3"
+    ],
+    "parameter_size": "3.8B",
+    "quantization_level": "Q4_K_M",
+    "context_length": 131072,
+    "embedding_length": 3072,
+    "runner": "ggml"
+   }
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "sobre": "Métricas FIXAS pro teste dos modelos. Têm o mesmo formato do que o agente/metricas.py calcula de verdade, mas os números estão congelados: é o que permite comparar modelos.",
+ "data": "2026-12-02",
+ "modo": "papel",
+ "moeda_base": "USDT",
+ "dias_rodando": 32,
+ "patrimonio": 1020.0,
+ "aportado": 1020.0,
+ "retorno_pct": 0.0,
+ "maior_queda_pct": -2.7,
+ "comprar_e_segurar": {
+  "patrimonio": 889.4,
+  "retorno_pct": -12.8,
+  "diferenca_pp": 12.8
+ },
+ "moedas": [
+  {
+   "simbolo": "BTC/USDT",
+   "preco": 59696.32,
+   "media200": 71464.37,
+   "distancia_pct": -16.47,
+   "falta_usdt": 11768.05,
+   "estado": "USDT",
+   "valor": 510.0,
+   "decisao_hoje": "USDT"
+  },
+  {
+   "simbolo": "ETH/USDT",
+   "preco": 1663.52,
+   "media200": 2095.86,
+   "distancia_pct": -20.63,
+   "falta_usdt": 432.34,
+   "estado": "USDT",
+   "valor": 510.0,
+   "decisao_hoje": "USDT"
+  }
+ ],
+ "ultima_rodada": {
+  "data": "2026-12-02",
+  "ordens": 0,
+  "resumo": "os dois bolsos já estavam em USDT; nada a fazer"
+ }
+}
