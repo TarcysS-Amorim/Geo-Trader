@@ -37,3 +37,6 @@ pesquisa/heimdall/*.log
 
 # ---- agente de IA: manchetes do dia, lista de vistas e as opiniões sombra ----
 agente/dados/
+
+# ---- anotações de migração: têm o meu usuário e os meus caminhos ----
+MIGRAR.md
