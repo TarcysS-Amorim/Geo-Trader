@@ -1,0 +1,3 @@
+OK: suporte_730_conf2
+  antigo: escada=dict(tipo="confirmacao", fracao=0.5, confirma=0.05)
+  novo:   escada=dict(tipo="confirmacao", fracao=0.5, confirma=0.02)

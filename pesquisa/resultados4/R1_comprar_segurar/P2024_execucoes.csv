@@ -1,0 +1,4 @@
+dia,acao,moeda,bolso,preco,valor
+2024-01-01,aportar,,geral,,1000.0
+2024-01-01,comprar,BTC/USDT,geral,42283.58,500.0
+2024-01-01,comprar,ETH/USDT,geral,2281.87,500.0

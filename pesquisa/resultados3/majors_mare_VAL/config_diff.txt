@@ -1,0 +1,7 @@
+71a72,73
+>         universo_fixo=["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT",
+>                        "LINK/USDT", "LTC/USDT", "TRX/USDT", "AVAX/USDT", "DOT/USDT"],
+75c77
+<         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+---
+>         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,

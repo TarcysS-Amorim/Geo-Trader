@@ -1,0 +1,4 @@
+7c7
+<     "taxa": 0.001,                 # 0,1% por compra/venda
+---
+>     "taxa": 0.002,                 # 0,2% por compra/venda (custo dobrado: escorregao de preco)

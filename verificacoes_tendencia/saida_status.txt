@@ -1,0 +1,17 @@
+estratégia da média de 200 dias | modo papel | estado novo (nunca rodou)
+  BTC/USDT   fatia 50%
+    preço agora .......... 59,889.82
+    última vela fechada .. 2026-11-29 fechou em 60,013.02
+    média de 200 dias ..... 71,668.84
+    fechamento vs média .. -16.26%
+    decisão de hoje ...... USDT  (bolso está em USDT)  -> nada a fazer
+    bolso ................ 500.00 USDT em caixa + 0.0000000000 BTC = 500.00 USDT
+  ETH/USDT   fatia 50%
+    preço agora .......... 1,652.74
+    última vela fechada .. 2026-11-29 fechou em 1,656.21
+    média de 200 dias ..... 2,101.76
+    fechamento vs média .. -21.20%
+    decisão de hoje ...... USDT  (bolso está em USDT)  -> nada a fazer
+    bolso ................ 500.00 USDT em caixa + 0.0000000000 ETH = 500.00 USDT
+  TOTAL .................. 1000.00 USDT | aportado 1000.00 | retorno +0.00%
+  aporte semanal do papel: 20.00 toda segunda (último: nenhum)

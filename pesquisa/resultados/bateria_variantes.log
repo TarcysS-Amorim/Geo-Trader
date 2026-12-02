@@ -1,0 +1,88 @@
+=== [2026-11-28 22:21:47] swing_730_2degraus (modo=swing dias=730 variante=swing_730_2degraus) ===
+OK: swing_730_2degraus
+  antigo: escada=dict(fracao=0.2, degraus=3, distancia_atr=2.0)
+  novo:   escada=dict(fracao=0.2, degraus=2, distancia_atr=2.0)
+baixando CFG/USDT...
+baixando ENA/USDT...
+baixando ADA/USDT...
+
+[swing] 730 dias: 1000 -> 816.50 USDT (-18.3%)
+Operações: 315 | acertos: 43% | média: +0.66% | duração: 3.0h a 336.0h (média 43.5h)
+Escada: média de 1.5 degraus | 18% chegaram a 100% | investido em média 43% do reservado
+Ainda abertas no fim: INIT/USDT -2.8%, PEPE/USDT +0.3%
+Pior queda do patrimônio no caminho: -28.1%
+Comparação — só comprar BTC e segurar: -38.8%
+Detalhes: backtest_swing.csv | treino: treino_backtest_swing.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+swing_730_2degraus concluido em 2026-11-28 22:25:22
+=== [2026-11-28 22:25:22] swing_730_tudo (modo=swing dias=730 variante=swing_730_tudo) ===
+OK: swing_730_tudo
+  antigo: escada=dict(fracao=0.2, degraus=3, distancia_atr=2.0)
+  novo:   escada=dict(fracao=1.0, degraus=1, distancia_atr=2.0)
+baixando ENA/USDT...
+baixando CFG/USDT...
+baixando ADA/USDT...
+
+[swing] 730 dias: 1000 -> 805.96 USDT (-19.4%)
+Operações: 305 | acertos: 41% | média: -0.06% | duração: 2.0h a 336.0h (média 46.2h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Ainda abertas no fim: INIT/USDT -2.8%, PEPE/USDT +0.3%
+Pior queda do patrimônio no caminho: -49.0%
+Comparação — só comprar BTC e segurar: -38.8%
+Detalhes: backtest_swing.csv | treino: treino_backtest_swing.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+swing_730_tudo concluido em 2026-11-28 22:28:49
+=== [2026-11-28 22:28:49] suporte_730_conf2 (modo=suporte dias=730 variante=suporte_730_conf2) ===
+OK: suporte_730_conf2
+  antigo: escada=dict(tipo="confirmacao", fracao=0.5, confirma=0.05)
+  novo:   escada=dict(tipo="confirmacao", fracao=0.5, confirma=0.02)
+baixando LTC/USDT...
+baixando TRX/USDT...
+baixando AVAX/USDT...
+baixando DOT/USDT...
+
+[suporte] 730 dias: 1000 -> 919.54 USDT (-8.0%)
+Operações: 226 | acertos: 29% | média: -0.69% | duração: 1.0h a 504.0h (média 60.2h)
+Escada: média de 1.6 degraus | 56% chegaram a 100% | investido em média 78% do reservado
+Pior queda do patrimônio no caminho: -22.7%
+Comparação — só comprar BTC e segurar: -38.8%
+Detalhes: backtest_suporte.csv | treino: treino_backtest_suporte.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+suporte_730_conf2 concluido em 2026-11-28 22:30:24
+=== [2026-11-28 22:30:24] suporte_730_conf8 (modo=suporte dias=730 variante=suporte_730_conf8) ===
+OK: suporte_730_conf8
+  antigo: escada=dict(tipo="confirmacao", fracao=0.5, confirma=0.05)
+  novo:   escada=dict(tipo="confirmacao", fracao=0.5, confirma=0.08)
+baixando LTC/USDT...
+baixando TRX/USDT...
+baixando AVAX/USDT...
+baixando DOT/USDT...
+
+[suporte] 730 dias: 1000 -> 903.10 USDT (-9.7%)
+Operações: 221 | acertos: 37% | média: -0.68% | duração: 1.0h a 504.0h (média 61.9h)
+Escada: média de 1.1 degraus | 12% chegaram a 100% | investido em média 56% do reservado
+Pior queda do patrimônio no caminho: -15.3%
+Comparação — só comprar BTC e segurar: -38.8%
+Detalhes: backtest_suporte.csv | treino: treino_backtest_suporte.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+suporte_730_conf8 concluido em 2026-11-28 22:31:59
+=== [2026-11-28 22:31:59] suporte_730_tudo (modo=suporte dias=730 variante=suporte_730_tudo) ===
+OK: suporte_730_tudo
+  antigo: escada=dict(tipo="confirmacao", fracao=0.5, confirma=0.05)
+  novo:   escada=dict(tipo="confirmacao", fracao=1.0, confirma=0.05)
+baixando LTC/USDT...
+baixando TRX/USDT...
+baixando AVAX/USDT...
+baixando DOT/USDT...
+
+[suporte] 730 dias: 1000 -> 822.67 USDT (-17.7%)
+Operações: 221 | acertos: 38% | média: -0.19% | duração: 1.0h a 504.0h (média 61.9h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -26.4%
+Comparação — só comprar BTC e segurar: -38.8%
+Detalhes: backtest_suporte.csv | treino: treino_backtest_suporte.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+suporte_730_tudo concluido em 2026-11-28 22:33:37
+OK: config.py restaurado do original (sem mudanca) [--restaurar]
+CONFIG IDENTICO AO ORIGINAL
+=== BATERIA TERMINADA 2026-11-28 22:33:37 ===

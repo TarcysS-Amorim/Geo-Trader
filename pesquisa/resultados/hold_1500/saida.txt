@@ -1,0 +1,11 @@
+baixando histórico de macro e medo/ganância...
+baixando BTC/USDT...
+baixando ETH/USDT...
+
+[hold] 1500 dias: 1000 -> 1830.21 USDT (+83.0%)
+Operações: 5 | acertos: 60% | média: +56.41% | duração: 2208.0h a 11880.0h (média 6043.2h)
+Escada: média de 2.6 degraus | 60% chegaram a 100% | investido em média 76% do reservado
+Pior queda do patrimônio no caminho: -32.3%
+Comparação — só comprar BTC e segurar: +209.2%
+Detalhes: backtest_hold.csv | treino: treino_backtest_hold.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0

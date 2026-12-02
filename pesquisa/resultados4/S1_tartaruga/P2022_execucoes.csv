@@ -1,0 +1,12 @@
+dia,acao,moeda,bolso,preco,valor
+2022-01-01,aportar,,geral,,1000.0
+2022-05-05,comprar,TRX/USDT,geral,0.0863,250.0
+2022-06-14,vender,TRX/USDT,geral,0.06386,184.624403
+2022-09-23,comprar,XRP/USDT,geral,0.4861,233.656101
+2022-10-30,comprar,BNB/USDT,geral,304.5,231.67691
+2022-11-05,comprar,LTC/USDT,geral,67.59,245.496791
+2022-11-05,comprar,LINK/USDT,geral,8.715,223.794601
+2022-11-09,vender,XRP/USDT,geral,0.4059,194.715952
+2022-11-10,vender,LINK/USDT,geral,6.232,159.713135
+2022-11-22,vender,BNB/USDT,geral,254.0,192.867987
+2022-12-17,vender,LTC/USDT,geral,66.24,240.112447

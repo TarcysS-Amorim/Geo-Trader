@@ -1,0 +1,4 @@
+64c64
+<         risco_min=-0.5, fng_max=80, fund_min=0.4, mare_longa=True,
+---
+>         risco_min=-0.5, fng_max=80, fund_min=0.4, mare_longa=False,

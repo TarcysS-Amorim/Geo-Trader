@@ -1,0 +1,36 @@
+# ---- segredos: nunca, em hipótese nenhuma ----
+.env
+.env.*
+*.pem
+*.key
+
+# ---- estado e registros do bot (são da máquina, não do projeto) ----
+estado_*.json
+estado_*.json.tmp
+log_*.txt
+operacoes_*.csv
+treino_*.txt
+PARAR*
+
+# ---- caches de dados baixados da Binance / alternative.me ----
+pesquisa/resultados4/dados/
+**/dados/*.csv
+backtest_*.csv
+pesquisa/inbox/
+inbox/
+
+# ---- lixo de ferramenta ----
+__pycache__/
+*.pyc
+.nix-raiz
+result
+result-*
+
+# ---- anotações locais ----
+MANHA.md
+
+# ---- saída das baterias de pesquisa (os .md de resumo ficam no git) ----
+pesquisa/heimdall/saida/
+pesquisa/heimdall/vistos.json
+pesquisa/heimdall/historico.txt
+pesquisa/heimdall/*.log

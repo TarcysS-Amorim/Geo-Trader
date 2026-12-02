@@ -1,0 +1,5 @@
+OK: romp20_conf_mare (2 troca(s))
+  - risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  + risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+  - escada=dict(fracao=1.0, degraus=1, distancia_atr=2.0),
+  + escada=dict(tipo="confirmacao", fracao=0.5, confirma=0.05),

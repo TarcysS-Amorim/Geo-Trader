@@ -1,0 +1,18 @@
+
+== a) idempotência ==
+ok  decisão = comprar (2022-06-03): 1ª execução 2 ordem(ns) em 2 bolso(s), 2ª 0, 3ª 0 -> no máximo 1 ordem por bolso em 3 execuções do mesmo dia
+ok  decisão = vender (2021-10-29): 1ª execução 2 ordem(ns) em 2 bolso(s), 2ª 0, 3ª 0 -> no máximo 1 ordem por bolso em 3 execuções do mesmo dia
+ok  aporte semanal na segunda 2021-11-01: aportado 1020 -> 1020 (2ª vez no mesmo dia) -> 1020 (terça)
+
+== b) equivalência com a H2 do longo_prazo.py ==
+ok  decisão dia a dia: 1000 comparações (2 moedas x 500 dias), 0 divergência(s)
+ok  replay de 500 dias (2025-07-19 a 2026-11-30): a carteira do tendencia_viva bateu com a da H2 em todos os dias (0 divergência(s))
+    no fim do replay: comprado em nada; estado final da H2: nada
+
+== c) não olhar o futuro ==
+ok  quadro_diario: das 6 velas cruas sobraram 5; a última é 2024-03-09 (a de hoje, 2024-03-10, foi jogada fora)
+ok  corte 2022-05-16: 0 divergência(s) na decisão pura; 4 ordem(ns) idênticas antes do corte (iguais); carteira na abertura do corte idêntica; depois do corte o futuro estragado realmente mudou as coisas
+ok  corte 2022-10-13: 0 divergência(s) na decisão pura; 6 ordem(ns) idênticas antes do corte (iguais); carteira na abertura do corte idêntica; depois do corte o futuro estragado realmente mudou as coisas
+ok  corte 2023-03-12: 0 divergência(s) na decisão pura; 8 ordem(ns) idênticas antes do corte (iguais); carteira na abertura do corte idêntica; depois do corte o futuro estragado realmente mudou as coisas
+
+TODAS AS VERIFICAÇÕES PASSARAM

@@ -1,0 +1,219 @@
+=== [2026-11-29 08:51:53] swing_DEV (modo=swing 2025-01-01 a 2025-12-31) ===
+OK: swing (config atual, sem troca)
+[swing] 2025-01-01 a 2025-12-31: 1000 -> 785.21 USDT (-21.5%)
+Operações: 152 | acertos: 41% | média: +0.50% | duração: 4.0h a 228.0h (média 41.9h)
+Escada: média de 1.7 degraus | 16% chegaram a 100% | investido em média 46% do reservado
+Ainda abertas no fim: ZEC/USDT +0.7%
+Pior queda do patrimônio no caminho: -27.3%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_swing.csv | treino: treino_backtest_swing.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+swing_DEV concluido em 2026-11-29 08:53:59
+=== [2026-11-29 08:53:59] swing_VAL (modo=swing 2026-01-01 a 2026-11-28) ===
+OK: swing (config atual, sem troca)
+[swing] 2026-01-01 a 2026-11-28: 1000 -> 1013.68 USDT (+1.4%)
+Operações: 139 | acertos: 45% | média: +1.25% | duração: 3.0h a 145.0h (média 39.6h)
+Escada: média de 1.6 degraus | 19% chegaram a 100% | investido em média 47% do reservado
+Ainda abertas no fim: INIT/USDT -1.7%, PEPE/USDT +0.3%
+Pior queda do patrimônio no caminho: -8.3%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_swing.csv | treino: treino_backtest_swing.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+swing_VAL concluido em 2026-11-29 08:56:13
+=== [2026-11-29 08:56:13] swing_mare_DEV (modo=swing 2025-01-01 a 2025-12-31) ===
+OK: swing_mare (1 troca(s))
+  - risco_min=-0.5, fng_max=80, fund_min=0.4, mare_longa=False,
+  + risco_min=-0.5, fng_max=80, fund_min=0.4, mare_longa=True,
+[swing] 2025-01-01 a 2025-12-31: 1000 -> 791.92 USDT (-20.8%)
+Operações: 142 | acertos: 40% | média: +0.57% | duração: 4.0h a 228.0h (média 39.5h)
+Escada: média de 1.7 degraus | 15% chegaram a 100% | investido em média 46% do reservado
+Pior queda do patrimônio no caminho: -27.4%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_swing.csv | treino: treino_backtest_swing.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+swing_mare_DEV concluido em 2026-11-29 08:58:23
+=== [2026-11-29 08:58:23] swing_mare_VAL (modo=swing 2026-01-01 a 2026-11-28) ===
+OK: swing_mare (1 troca(s))
+  - risco_min=-0.5, fng_max=80, fund_min=0.4, mare_longa=False,
+  + risco_min=-0.5, fng_max=80, fund_min=0.4, mare_longa=True,
+[swing] 2026-01-01 a 2026-11-28: 1000 -> 998.57 USDT (-0.1%)
+Operações: 89 | acertos: 46% | média: +1.05% | duração: 3.0h a 126.0h (média 39.9h)
+Escada: média de 1.6 degraus | 19% chegaram a 100% | investido em média 46% do reservado
+Pior queda do patrimônio no caminho: -6.6%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_swing.csv | treino: treino_backtest_swing.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+swing_mare_VAL concluido em 2026-11-29 09:00:40
+=== [2026-11-29 09:00:40] suporte_DEV (modo=suporte 2025-01-01 a 2025-12-31) ===
+OK: suporte (config atual, sem troca)
+[suporte] 2025-01-01 a 2025-12-31: 1000 -> 935.24 USDT (-6.5%)
+Operações: 136 | acertos: 29% | média: -0.84% | duração: 1.0h a 504.0h (média 52.7h)
+Escada: média de 1.3 degraus | 29% chegaram a 100% | investido em média 64% do reservado
+Pior queda do patrimônio no caminho: -14.8%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_suporte.csv | treino: treino_backtest_suporte.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+suporte_DEV concluido em 2026-11-29 09:01:33
+=== [2026-11-29 09:01:33] suporte_VAL (modo=suporte 2026-01-01 a 2026-11-28) ===
+OK: suporte (config atual, sem troca)
+[suporte] 2026-01-01 a 2026-11-28: 1000 -> 914.47 USDT (-8.6%)
+Operações: 84 | acertos: 31% | média: -0.97% | duração: 4.0h a 504.0h (média 84.2h)
+Escada: média de 1.2 degraus | 21% chegaram a 100% | investido em média 61% do reservado
+Pior queda do patrimônio no caminho: -11.7%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_suporte.csv | treino: treino_backtest_suporte.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+suporte_VAL concluido em 2026-11-29 09:02:22
+=== [2026-11-29 09:02:22] suporte_mare_DEV (modo=suporte 2025-01-01 a 2025-12-31) ===
+OK: suporte_mare (1 troca(s))
+  - risco_min=-0.3, fng_max=75, fund_min=0.75, mare_min=-0.06, mare_longa=False,
+  + risco_min=-0.3, fng_max=75, fund_min=0.75, mare_min=-0.06, mare_longa=True,
+[suporte] 2025-01-01 a 2025-12-31: 1000 -> 1023.57 USDT (+2.4%)
+Operações: 89 | acertos: 31% | média: -0.64% | duração: 1.0h a 359.0h (média 55.0h)
+Escada: média de 1.3 degraus | 31% chegaram a 100% | investido em média 66% do reservado
+Pior queda do patrimônio no caminho: -12.3%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_suporte.csv | treino: treino_backtest_suporte.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+suporte_mare_DEV concluido em 2026-11-29 09:03:15
+=== [2026-11-29 09:03:15] suporte_mare_VAL (modo=suporte 2026-01-01 a 2026-11-28) ===
+OK: suporte_mare (1 troca(s))
+  - risco_min=-0.3, fng_max=75, fund_min=0.75, mare_min=-0.06, mare_longa=False,
+  + risco_min=-0.3, fng_max=75, fund_min=0.75, mare_min=-0.06, mare_longa=True,
+[suporte] 2026-01-01 a 2026-11-28: 1000 -> 936.24 USDT (-6.4%)
+Operações: 27 | acertos: 19% | média: -1.71% | duração: 4.0h a 504.0h (média 108.3h)
+Escada: média de 1.2 degraus | 22% chegaram a 100% | investido em média 61% do reservado
+Pior queda do patrimônio no caminho: -10.1%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_suporte.csv | treino: treino_backtest_suporte.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+suporte_mare_VAL concluido em 2026-11-29 09:04:04
+=== [2026-11-29 09:04:04] romp20_DEV (modo=rompimento 2025-01-01 a 2025-12-31) ===
+OK: romp20 (config atual, sem troca)
+[rompimento] 2025-01-01 a 2025-12-31: 1000 -> 1201.02 USDT (+20.1%)
+Operações: 57 | acertos: 46% | média: +1.05% | duração: 2.0h a 720.0h (média 55.0h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -22.8%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+romp20_DEV concluido em 2026-11-29 09:05:23
+=== [2026-11-29 09:05:23] romp20_VAL (modo=rompimento 2026-01-01 a 2026-11-28) ===
+OK: romp20 (config atual, sem troca)
+[rompimento] 2026-01-01 a 2026-11-28: 1000 -> 1002.50 USDT (+0.3%)
+Operações: 31 | acertos: 45% | média: +0.01% | duração: 8.0h a 485.0h (média 69.9h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Ainda abertas no fim: NIGHT/USDT -0.4%
+Pior queda do patrimônio no caminho: -16.0%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+romp20_VAL concluido em 2026-11-29 09:06:47
+=== [2026-11-29 09:06:47] romp20_mare_DEV (modo=rompimento 2025-01-01 a 2025-12-31) ===
+OK: romp20_mare (1 troca(s))
+  - risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  + risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+[rompimento] 2025-01-01 a 2025-12-31: 1000 -> 1030.84 USDT (+3.1%)
+Operações: 55 | acertos: 44% | média: +0.26% | duração: 2.0h a 720.0h (média 55.9h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -22.8%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+romp20_mare_DEV concluido em 2026-11-29 09:08:09
+=== [2026-11-29 09:08:09] romp20_mare_VAL (modo=rompimento 2026-01-01 a 2026-11-28) ===
+OK: romp20_mare (1 troca(s))
+  - risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  + risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+[rompimento] 2026-01-01 a 2026-11-28: 1000 -> 1097.80 USDT (+9.8%)
+Operações: 21 | acertos: 52% | média: +1.29% | duração: 8.0h a 415.0h (média 53.4h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -13.3%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+romp20_mare_VAL concluido em 2026-11-29 09:09:31
+=== [2026-11-29 09:09:31] romp55_DEV (modo=rompimento 2025-01-01 a 2025-12-31) ===
+OK: romp55 (1 troca(s))
+  - rompimento=dict(dias=20, volume_min=1.5, max_esticado=0.03),
+  + rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+[rompimento] 2025-01-01 a 2025-12-31: 1000 -> 1302.52 USDT (+30.3%)
+Operações: 38 | acertos: 53% | média: +2.16% | duração: 6.0h a 197.0h (média 52.1h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -15.2%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+romp55_DEV concluido em 2026-11-29 09:10:57
+=== [2026-11-29 09:10:57] romp55_VAL (modo=rompimento 2026-01-01 a 2026-11-28) ===
+OK: romp55 (1 troca(s))
+  - rompimento=dict(dias=20, volume_min=1.5, max_esticado=0.03),
+  + rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+[rompimento] 2026-01-01 a 2026-11-28: 1000 -> 1016.50 USDT (+1.7%)
+Operações: 26 | acertos: 46% | média: +0.26% | duração: 5.0h a 485.0h (média 81.0h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Ainda abertas no fim: NIGHT/USDT -0.4%
+Pior queda do patrimônio no caminho: -13.7%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+romp55_VAL concluido em 2026-11-29 09:12:24
+=== [2026-11-29 09:12:24] romp55_mare_DEV (modo=rompimento 2025-01-01 a 2025-12-31) ===
+OK: romp55_mare (2 troca(s))
+  - rompimento=dict(dias=20, volume_min=1.5, max_esticado=0.03),
+  + rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+  - risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  + risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+[rompimento] 2025-01-01 a 2025-12-31: 1000 -> 1148.59 USDT (+14.9%)
+Operações: 37 | acertos: 51% | média: +1.16% | duração: 6.0h a 197.0h (média 53.0h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -15.2%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+romp55_mare_DEV concluido em 2026-11-29 09:13:48
+=== [2026-11-29 09:13:48] romp55_mare_VAL (modo=rompimento 2026-01-01 a 2026-11-28) ===
+OK: romp55_mare (2 troca(s))
+  - rompimento=dict(dias=20, volume_min=1.5, max_esticado=0.03),
+  + rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+  - risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  + risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+[rompimento] 2026-01-01 a 2026-11-28: 1000 -> 1078.44 USDT (+7.8%)
+Operações: 21 | acertos: 52% | média: +1.01% | duração: 5.0h a 415.0h (média 60.0h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -13.1%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+romp55_mare_VAL concluido em 2026-11-29 09:15:21
+=== [2026-11-29 09:15:21] romp20_conf_mare_DEV (modo=rompimento 2025-01-01 a 2025-12-31) ===
+OK: romp20_conf_mare (2 troca(s))
+  - risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  + risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+  - escada=dict(fracao=1.0, degraus=1, distancia_atr=2.0),
+  + escada=dict(tipo="confirmacao", fracao=0.5, confirma=0.05),
+[rompimento] 2025-01-01 a 2025-12-31: 1000 -> 976.89 USDT (-2.3%)
+Operações: 38 | acertos: 45% | média: -2.17% | duração: 4.0h a 720.0h (média 142.2h)
+Escada: média de 1.6 degraus | 58% chegaram a 100% | investido em média 79% do reservado
+Pior queda do patrimônio no caminho: -17.1%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+romp20_conf_mare_DEV concluido em 2026-11-29 09:16:47
+=== [2026-11-29 09:16:47] romp20_conf_mare_VAL (modo=rompimento 2026-01-01 a 2026-11-28) ===
+OK: romp20_conf_mare (2 troca(s))
+  - risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  + risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+  - escada=dict(fracao=1.0, degraus=1, distancia_atr=2.0),
+  + escada=dict(tipo="confirmacao", fracao=0.5, confirma=0.05),
+[rompimento] 2026-01-01 a 2026-11-28: 1000 -> 1163.14 USDT (+16.3%)
+Operações: 20 | acertos: 40% | média: +0.21% | duração: 16.0h a 421.0h (média 90.8h)
+Escada: média de 1.7 degraus | 70% chegaram a 100% | investido em média 85% do reservado
+Pior queda do patrimônio no caminho: -18.5%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+romp20_conf_mare_VAL concluido em 2026-11-29 09:18:13
+OK: config.py restaurado do original
+CONFIG IDENTICO AO ORIGINAL
+=== BATERIA TERMINADA 2026-11-29 09:18:13 ===

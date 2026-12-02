@@ -1,0 +1,3 @@
+OK: suporte_mare (1 troca(s))
+  - risco_min=-0.3, fng_max=75, fund_min=0.75, mare_min=-0.06, mare_longa=False,
+  + risco_min=-0.3, fng_max=75, fund_min=0.75, mare_min=-0.06, mare_longa=True,

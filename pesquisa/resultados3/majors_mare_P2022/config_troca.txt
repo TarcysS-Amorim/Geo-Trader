@@ -1,0 +1,15 @@
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  majors_mare: 2 troca(s) alem da base
+  -         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         universo_fixo=["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT",
+  +                        "LINK/USDT", "LTC/USDT", "TRX/USDT", "AVAX/USDT", "DOT/USDT"],
+  -         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  +         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = True
+  ok  universo_fixo = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT', 'XRP/USDT', 'ADA/USDT', 'LINK/USDT', 'LTC/USDT', 'TRX/USDT', 'AVAX/USDT', 'DOT/USDT']
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste majors_mare (modo rompimento)

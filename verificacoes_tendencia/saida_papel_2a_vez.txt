@@ -1,0 +1,3 @@
+data=2026-11-30T02:07:59 | moeda=BTC/USDT | vela=2026-11-29 | preco=60013.02 | media=71668.84 | alvo=USDT | agora=USDT | decisao=nada | motivo=o bolso já está no estado certo
+data=2026-11-30T02:07:59 | moeda=ETH/USDT | vela=2026-11-29 | preco=1656.21 | media=2101.76 | alvo=USDT | agora=USDT | decisao=nada | motivo=o bolso já está no estado certo
+data=2026-11-30T02:07:59 | decisao=resumo | ordens=0 | patrimonio=1020.0 | aportado=1020.0 | retorno=+0.00% | bolsos=BTC/USDT: 510.00 (USDT); ETH/USDT: 510.00 (USDT)

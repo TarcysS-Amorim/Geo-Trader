@@ -1,0 +1,3 @@
+OK: romp55 (1 troca(s))
+  - rompimento=dict(dias=20, volume_min=1.5, max_esticado=0.03),
+  + rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),

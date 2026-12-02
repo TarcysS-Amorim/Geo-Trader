@@ -1,0 +1,4 @@
+82c82
+<         escada=dict(tipo="confirmacao", fracao=1.0, confirma=0.05),
+---
+>         escada=dict(tipo="confirmacao", fracao=0.5, confirma=0.05),

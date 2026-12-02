@@ -1,0 +1,6 @@
+# Falso positivo, conferido na mão: em testes/comum.py existe uma string com cara de chave de API
+# que é a ISCA do teste que prova que o avisos.limpar() apaga chave antes de mandar a notificação
+# pro celular (testes/test_avisos.py). Nunca foi chave de verdade; é um valor inventado.
+# O commit abaixo é o único lugar onde ela aparece sem o comentário "gitleaks:allow" na linha;
+# o histórico NÃO foi reescrito, de propósito.
+631b73cfd60339c5e298d1442a1304b15ac5039c:testes/comum.py:generic-api-key:79

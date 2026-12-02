@@ -1,0 +1,4 @@
+majors_P2022: backtest_rompimento.csv nao foi gerado
+majors_P2022: treino_backtest_rompimento.txt nao foi gerado (nenhuma operacao?)
+majors_mare_P2022: backtest_rompimento.csv nao foi gerado
+majors_mare_P2022: treino_backtest_rompimento.txt nao foi gerado (nenhuma operacao?)

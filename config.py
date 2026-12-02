@@ -1,0 +1,55 @@
+"""Todos os ajustes do bot ficam aqui."""
+import os
+
+C = {
+    "exchange": "binance",
+    "moeda_base": "USDT",
+    "taxa": 0.001,                 # 0,1% por compra/venda
+    "funding_lotado": 0.0005,      # 0,05% a cada 8h = muita gente alavancada apostando na alta
+    # notícias embutidas (plano B quando o HEIMDALL não mandar nada): "lexico", "ollama" ou "claude"
+    "ia_noticias": os.getenv("IA_NOTICIAS", "lexico"),
+    "ollama_url": os.getenv("OLLAMA_URL", "http://localhost:11434"),
+    "ollama_modelo": os.getenv("OLLAMA_MODELO", "qwen2.5:3b"),
+    "claude_modelo": os.getenv("CLAUDE_MODELO", "claude-haiku-5-5"),
+    "coingecko_key": os.getenv("COINGECKO_API_KEY", ""),
+    # pasta onde o HEIMDALL entrega as análises (.txt) por SSH
+    "inbox": os.getenv("BOT_INBOX", "inbox"),
+    "inbox_validade_h": 2,         # sem arquivo novo há 2h = HEIMDALL fora do ar, usa o plano B
+}
+
+TRAVAS = {
+    "capital": {"papel": 1000.0, "demo": 1000.0, "real": 50.0},  # USDT que o bot pode usar
+    "perda_dia_max": 0.05,     # day+swing perderam 5% do capital no dia -> vende day/swing e para até amanhã
+    "max_ops_dia": 30,         # no máximo 30 posições novas por dia
+    "perdas_seguidas": 3,      # 3 perdas seguidas...
+    "pausa_min": 120,          # ...pausa de 2 horas
+    "stop_na_exchange": True,  # deixa um stop de emergência na Binance caso o bot/internet caia
+    "ordem_min": 6.0,          # menor compra que o bot faz (a Binance exige ~5 USDT)
+    "arquivo_parar": "PARAR",
+}
+
+# REGRA DOS 200 DIAS (tendencia_viva.py, as estratégias H2/H3 do longo_prazo.py ao vivo).
+# Cada moeda tem um "bolso" de USDT só dela. Se o fechamento diário de ONTEM está acima da média
+# de "media" dias, o bolso fica 100% comprado na moeda; se está abaixo, fica 100% em USDT.
+#  moedas .................. quanto do capital vai pra cada bolso (as fatias somam 1)
+#  media ................... quantos dias da média simples
+#  capital ................. USDT que a estratégia pode usar em cada modo
+#  aporte_semanal_papel .... no modo papel, aporta isso toda segunda-feira, dividido pelas fatias
+#                            (é a H3 do longo_prazo.py); 0 = H2 pura, só o capital inicial
+TENDENCIA = {
+    "moedas": {"BTC/USDT": 0.5, "ETH/USDT": 0.5},
+    "media": 200,
+    "capital": {"papel": 1000, "demo": 1000, "real": 50},
+    "aporte_semanal_papel": 20,
+}
+
+# AVISOS NO CELULAR (avisos.py, pelo ntfy). Ficam DESLIGADOS enquanto NTFY_TOPICO estiver vazio.
+#  topico .... nome do tópico no ntfy. É o único segredo: quem souber o nome lê os seus avisos,
+#              então use algo comprido e inventado (ex.: "bot200d-k3f9x2"). Vai no .env.
+#  url ....... servidor do ntfy; o padrão é o público. Dá pra apontar pra um servidor seu.
+#  timeout_s . quanto esperar pelo servidor. Passou disso, o aviso é descartado e o bot segue.
+AVISOS = {
+    "topico": os.getenv("NTFY_TOPICO", ""),
+    "url": os.getenv("NTFY_URL", "https://ntfy.sh"),
+    "timeout_s": 10,
+}

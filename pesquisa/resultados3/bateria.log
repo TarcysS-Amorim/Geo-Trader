@@ -1,0 +1,361 @@
+=== [2026-11-29 16:24:41] base_P2022 (modo=rompimento 2022-01-01 a 2022-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  base: 0 troca(s) alem da base
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = None
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste base (modo rompimento)
+[rompimento] 2022-01-01 a 2022-12-31: 1000 -> 995.92 USDT (-0.4%)
+Operações: 1 | acertos: 0% | média: -0.98% | duração: 15.0h a 15.0h (média 15.0h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -3.0%
+Comparação — só comprar BTC e segurar: -64.5%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+base_P2022 concluido em 2026-11-29 16:25:45
+=== [2026-11-29 16:25:45] base_P2023 (modo=rompimento 2023-01-01 a 2023-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  base: 0 troca(s) alem da base
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = None
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste base (modo rompimento)
+[rompimento] 2023-01-01 a 2023-12-31: 1000 -> 980.13 USDT (-2.0%)
+Operações: 46 | acertos: 37% | média: +0.18% | duração: 1.0h a 244.0h (média 53.0h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -22.7%
+Comparação — só comprar BTC e segurar: +155.8%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+base_P2023 concluido em 2026-11-29 16:26:52
+=== [2026-11-29 16:26:52] base_P2024 (modo=rompimento 2024-01-01 a 2024-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  base: 0 troca(s) alem da base
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = None
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste base (modo rompimento)
+[rompimento] 2024-01-01 a 2024-12-31: 1000 -> 917.91 USDT (-8.2%)
+Operações: 77 | acertos: 40% | média: -0.16% | duração: 1.0h a 313.0h (média 54.2h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -19.1%
+Comparação — só comprar BTC e segurar: +120.3%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+base_P2024 concluido em 2026-11-29 16:28:10
+=== [2026-11-29 16:28:10] base_DEV (modo=rompimento 2025-01-01 a 2025-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  base: 0 troca(s) alem da base
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = None
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste base (modo rompimento)
+[rompimento] 2025-01-01 a 2025-12-31: 1000 -> 1360.73 USDT (+36.1%)
+Operações: 39 | acertos: 54% | média: +2.43% | duração: 6.0h a 197.0h (média 52.1h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -15.1%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+base_DEV concluido em 2026-11-29 16:29:29
+=== [2026-11-29 16:29:29] base_VAL (modo=rompimento 2026-01-01 a 2026-11-28) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  base: 0 troca(s) alem da base
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = None
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste base (modo rompimento)
+[rompimento] 2026-01-01 a 2026-11-28: 1000 -> 1030.65 USDT (+3.1%)
+Operações: 28 | acertos: 43% | média: +0.42% | duração: 5.0h a 485.0h (média 77.0h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -12.7%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+base_VAL concluido em 2026-11-29 16:30:48
+=== [2026-11-29 16:30:48] majors_P2022 (modo=rompimento 2022-01-01 a 2022-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  majors: 1 troca(s) alem da base
+  -         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         universo_fixo=["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT",
+  +                        "LINK/USDT", "LTC/USDT", "TRX/USDT", "AVAX/USDT", "DOT/USDT"],
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT', 'XRP/USDT', 'ADA/USDT', 'LINK/USDT', 'LTC/USDT', 'TRX/USDT', 'AVAX/USDT', 'DOT/USDT']
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste majors (modo rompimento)
+[rompimento] 2022-01-01 a 2022-12-31: 1000 -> 1000.00 USDT (+0.0%)
+Nenhuma operação: os filtros não deixaram entrar nesse período.
+Pior queda do patrimônio no caminho: 0.0%
+Comparação — só comprar BTC e segurar: -64.5%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+majors_P2022 concluido em 2026-11-29 16:31:35
+=== [2026-11-29 16:31:35] majors_P2023 (modo=rompimento 2023-01-01 a 2023-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  majors: 1 troca(s) alem da base
+  -         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         universo_fixo=["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT",
+  +                        "LINK/USDT", "LTC/USDT", "TRX/USDT", "AVAX/USDT", "DOT/USDT"],
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT', 'XRP/USDT', 'ADA/USDT', 'LINK/USDT', 'LTC/USDT', 'TRX/USDT', 'AVAX/USDT', 'DOT/USDT']
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste majors (modo rompimento)
+[rompimento] 2023-01-01 a 2023-12-31: 1000 -> 745.27 USDT (-25.5%)
+Operações: 48 | acertos: 27% | média: -1.34% | duração: 1.0h a 244.0h (média 51.7h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -25.5%
+Comparação — só comprar BTC e segurar: +155.8%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+majors_P2023 concluido em 2026-11-29 16:32:20
+=== [2026-11-29 16:32:20] majors_P2024 (modo=rompimento 2024-01-01 a 2024-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  majors: 1 troca(s) alem da base
+  -         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         universo_fixo=["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT",
+  +                        "LINK/USDT", "LTC/USDT", "TRX/USDT", "AVAX/USDT", "DOT/USDT"],
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT', 'XRP/USDT', 'ADA/USDT', 'LINK/USDT', 'LTC/USDT', 'TRX/USDT', 'AVAX/USDT', 'DOT/USDT']
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste majors (modo rompimento)
+[rompimento] 2024-01-01 a 2024-12-31: 1000 -> 1012.45 USDT (+1.2%)
+Operações: 58 | acertos: 38% | média: +0.48% | duração: 1.0h a 313.0h (média 59.6h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -21.1%
+Comparação — só comprar BTC e segurar: +120.3%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+majors_P2024 concluido em 2026-11-29 16:33:07
+=== [2026-11-29 16:33:07] majors_DEV (modo=rompimento 2025-01-01 a 2025-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  majors: 1 troca(s) alem da base
+  -         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         universo_fixo=["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT",
+  +                        "LINK/USDT", "LTC/USDT", "TRX/USDT", "AVAX/USDT", "DOT/USDT"],
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT', 'XRP/USDT', 'ADA/USDT', 'LINK/USDT', 'LTC/USDT', 'TRX/USDT', 'AVAX/USDT', 'DOT/USDT']
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste majors (modo rompimento)
+[rompimento] 2025-01-01 a 2025-12-31: 1000 -> 1031.12 USDT (+3.1%)
+Operações: 35 | acertos: 49% | média: +0.22% | duração: 6.0h a 197.0h (média 52.2h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -17.2%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+majors_DEV concluido em 2026-11-29 16:33:54
+=== [2026-11-29 16:33:54] majors_VAL (modo=rompimento 2026-01-01 a 2026-11-28) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  majors: 1 troca(s) alem da base
+  -         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         universo_fixo=["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT",
+  +                        "LINK/USDT", "LTC/USDT", "TRX/USDT", "AVAX/USDT", "DOT/USDT"],
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT', 'XRP/USDT', 'ADA/USDT', 'LINK/USDT', 'LTC/USDT', 'TRX/USDT', 'AVAX/USDT', 'DOT/USDT']
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste majors (modo rompimento)
+[rompimento] 2026-01-01 a 2026-11-28: 1000 -> 970.77 USDT (-2.9%)
+Operações: 13 | acertos: 38% | média: -0.68% | duração: 8.0h a 485.0h (média 148.0h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -6.6%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+majors_VAL concluido em 2026-11-29 16:34:38
+=== [2026-11-29 16:34:38] majors_mare_P2022 (modo=rompimento 2022-01-01 a 2022-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  majors_mare: 2 troca(s) alem da base
+  -         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         universo_fixo=["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT",
+  +                        "LINK/USDT", "LTC/USDT", "TRX/USDT", "AVAX/USDT", "DOT/USDT"],
+  -         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  +         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = True
+  ok  universo_fixo = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT', 'XRP/USDT', 'ADA/USDT', 'LINK/USDT', 'LTC/USDT', 'TRX/USDT', 'AVAX/USDT', 'DOT/USDT']
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste majors_mare (modo rompimento)
+[rompimento] 2022-01-01 a 2022-12-31: 1000 -> 1000.00 USDT (+0.0%)
+Nenhuma operação: os filtros não deixaram entrar nesse período.
+Pior queda do patrimônio no caminho: 0.0%
+Comparação — só comprar BTC e segurar: -64.5%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+majors_mare_P2022 concluido em 2026-11-29 16:35:35
+=== [2026-11-29 16:35:35] majors_mare_P2023 (modo=rompimento 2023-01-01 a 2023-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  majors_mare: 2 troca(s) alem da base
+  -         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         universo_fixo=["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT",
+  +                        "LINK/USDT", "LTC/USDT", "TRX/USDT", "AVAX/USDT", "DOT/USDT"],
+  -         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  +         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = True
+  ok  universo_fixo = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT', 'XRP/USDT', 'ADA/USDT', 'LINK/USDT', 'LTC/USDT', 'TRX/USDT', 'AVAX/USDT', 'DOT/USDT']
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste majors_mare (modo rompimento)
+[rompimento] 2023-01-01 a 2023-12-31: 1000 -> 774.06 USDT (-22.6%)
+Operações: 44 | acertos: 30% | média: -1.21% | duração: 1.0h a 244.0h (média 55.0h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -23.3%
+Comparação — só comprar BTC e segurar: +155.8%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+majors_mare_P2023 concluido em 2026-11-29 16:36:28
+=== [2026-11-29 16:36:28] majors_mare_P2024 (modo=rompimento 2024-01-01 a 2024-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  majors_mare: 2 troca(s) alem da base
+  -         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         universo_fixo=["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT",
+  +                        "LINK/USDT", "LTC/USDT", "TRX/USDT", "AVAX/USDT", "DOT/USDT"],
+  -         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  +         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = True
+  ok  universo_fixo = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT', 'XRP/USDT', 'ADA/USDT', 'LINK/USDT', 'LTC/USDT', 'TRX/USDT', 'AVAX/USDT', 'DOT/USDT']
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste majors_mare (modo rompimento)
+[rompimento] 2024-01-01 a 2024-12-31: 1000 -> 1043.61 USDT (+4.4%)
+Operações: 57 | acertos: 39% | média: +0.61% | duração: 1.0h a 313.0h (média 60.4h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -18.6%
+Comparação — só comprar BTC e segurar: +120.3%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+majors_mare_P2024 concluido em 2026-11-29 16:37:23
+=== [2026-11-29 16:37:23] majors_mare_DEV (modo=rompimento 2025-01-01 a 2025-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  majors_mare: 2 troca(s) alem da base
+  -         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         universo_fixo=["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT",
+  +                        "LINK/USDT", "LTC/USDT", "TRX/USDT", "AVAX/USDT", "DOT/USDT"],
+  -         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  +         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = True
+  ok  universo_fixo = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT', 'XRP/USDT', 'ADA/USDT', 'LINK/USDT', 'LTC/USDT', 'TRX/USDT', 'AVAX/USDT', 'DOT/USDT']
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste majors_mare (modo rompimento)
+[rompimento] 2025-01-01 a 2025-12-31: 1000 -> 1031.12 USDT (+3.1%)
+Operações: 35 | acertos: 49% | média: +0.22% | duração: 6.0h a 197.0h (média 52.2h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -17.2%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+majors_mare_DEV concluido em 2026-11-29 16:38:14
+=== [2026-11-29 16:38:14] majors_mare_VAL (modo=rompimento 2026-01-01 a 2026-11-28) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  majors_mare: 2 troca(s) alem da base
+  -         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         fatia=0.50, top_n=20, max_posicoes=3, tf="1h", tf_tendencia="1d",
+  +         universo_fixo=["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT",
+  +                        "LINK/USDT", "LTC/USDT", "TRX/USDT", "AVAX/USDT", "DOT/USDT"],
+  -         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  +         risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = True
+  ok  universo_fixo = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT', 'XRP/USDT', 'ADA/USDT', 'LINK/USDT', 'LTC/USDT', 'TRX/USDT', 'AVAX/USDT', 'DOT/USDT']
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste majors_mare (modo rompimento)
+[rompimento] 2026-01-01 a 2026-11-28: 1000 -> 959.76 USDT (-4.0%)
+Operações: 10 | acertos: 40% | média: -1.13% | duração: 8.0h a 415.0h (média 113.4h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -6.6%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+majors_mare_VAL concluido em 2026-11-29 16:38:56
+=== [2026-11-29 16:38:56] base_taxa2_DEV (modo=rompimento 2025-01-01 a 2025-12-31) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  base_taxa2: 1 troca(s) alem da base
+  -     "taxa": 0.001,                 # 0,1% por compra/venda
+  +     "taxa": 0.002,                 # 0,2% por compra/venda (custo dobrado: escorregao de preco)
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = None
+  ok  top_n = 20
+  ok  taxa = 0.002
+CONFERIDO: config.py esta certo para o teste base_taxa2 (modo rompimento)
+[rompimento] 2025-01-01 a 2025-12-31: 1000 -> 1321.79 USDT (+32.2%)
+Operações: 39 | acertos: 54% | média: +2.23% | duração: 6.0h a 197.0h (média 52.1h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -15.5%
+Comparação — só comprar BTC e segurar: -7.2%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+base_taxa2_DEV concluido em 2026-11-29 16:40:17
+=== [2026-11-29 16:40:17] base_taxa2_VAL (modo=rompimento 2026-01-01 a 2026-11-28) ===
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  base_taxa2: 1 troca(s) alem da base
+  -     "taxa": 0.001,                 # 0,1% por compra/venda
+  +     "taxa": 0.002,                 # 0,2% por compra/venda (custo dobrado: escorregao de preco)
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = None
+  ok  top_n = 20
+  ok  taxa = 0.002
+CONFERIDO: config.py esta certo para o teste base_taxa2 (modo rompimento)
+[rompimento] 2026-01-01 a 2026-11-28: 1000 -> 1009.43 USDT (+0.9%)
+Operações: 28 | acertos: 43% | média: +0.22% | duração: 5.0h a 485.0h (média 77.0h)
+Escada: média de 1.0 degraus | 100% chegaram a 100% | investido em média 100% do reservado
+Pior queda do patrimônio no caminho: -13.0%
+Comparação — só comprar BTC e segurar: -32.4%
+Detalhes: backtest_rompimento.csv | treino: treino_backtest_rompimento.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+base_taxa2_VAL concluido em 2026-11-29 16:41:47
+OK: config.py restaurado do backup config.py.base3
+CONFIG IDENTICO AO ORIGINAL
+=== BATERIA TERMINADA 2026-11-29 16:41:47 ===

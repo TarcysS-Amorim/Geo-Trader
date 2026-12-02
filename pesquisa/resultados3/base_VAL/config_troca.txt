@@ -1,0 +1,9 @@
+OK  base: rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),  ->  rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+OK  base: 0 troca(s) alem da base
+  ok  rompimento = {'dias': 55, 'volume_min': 1.5, 'max_esticado': 0.03}
+  ok  escada = {'fracao': 1.0, 'degraus': 1, 'distancia_atr': 2.0}
+  ok  mare_longa = False
+  ok  universo_fixo = None
+  ok  top_n = 20
+  ok  taxa = 0.001
+CONFERIDO: config.py esta certo para o teste base (modo rompimento)

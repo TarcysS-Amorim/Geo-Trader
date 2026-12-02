@@ -1,0 +1,3 @@
+OK: romp20_mare (1 troca(s))
+  - risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  + risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,

@@ -1,0 +1,138 @@
+=== [2026-11-28 22:06:26] day_30 (modo=day dias=30 variante=base) ===
+OK: config.py restaurado do original (sem mudanca) [base]
+baixando TRX/USDT...
+baixando UNI/USDT...
+baixando DOGE/USDT...
+baixando PEPE/USDT...
+
+[day] 30 dias: 1000 -> 953.79 USDT (-4.6%)
+Operações: 21 | acertos: 43% | média: -0.51% | duração: 0.2h a 8.0h (média 1.9h)
+Escada: média de 1.8 degraus | 14% chegaram a 100% | investido em média 47% do reservado
+Pior queda do patrimônio no caminho: -5.8%
+Comparação — só comprar BTC e segurar: -23.4%
+Detalhes: backtest_day.csv | treino: treino_backtest_day.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+day_30 concluido em 2026-11-28 22:07:34
+=== [2026-11-28 22:07:34] day_90 (modo=day dias=90 variante=base) ===
+OK: config.py restaurado do original (sem mudanca) [base]
+baixando TRX/USDT...
+baixando UNI/USDT...
+baixando DOGE/USDT...
+baixando PEPE/USDT...
+
+[day] 90 dias: 1000 -> 915.69 USDT (-8.4%)
+Operações: 114 | acertos: 47% | média: -0.08% | duração: 0.2h a 8.0h (média 2.2h)
+Escada: média de 1.7 degraus | 16% chegaram a 100% | investido em média 45% do reservado
+Pior queda do patrimônio no caminho: -16.0%
+Comparação — só comprar BTC e segurar: -23.7%
+Detalhes: backtest_day.csv | treino: treino_backtest_day.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+day_90 concluido em 2026-11-28 22:10:42
+=== [2026-11-28 22:10:42] swing_180 (modo=swing dias=180 variante=base) ===
+OK: config.py restaurado do original (sem mudanca) [base]
+baixando CFG/USDT...
+baixando ADA/USDT...
+baixando ENA/USDT...
+
+[swing] 180 dias: 1000 -> 1026.05 USDT (+2.6%)
+Operações: 129 | acertos: 44% | média: +1.25% | duração: 3.0h a 145.0h (média 39.7h)
+Escada: média de 1.7 degraus | 16% chegaram a 100% | investido em média 45% do reservado
+Ainda abertas no fim: INIT/USDT -2.8%, PEPE/USDT +0.3%
+Pior queda do patrimônio no caminho: -9.2%
+Comparação — só comprar BTC e segurar: -16.4%
+Detalhes: backtest_swing.csv | treino: treino_backtest_swing.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+swing_180 concluido em 2026-11-28 22:12:01
+=== [2026-11-28 22:12:01] swing_365 (modo=swing dias=365 variante=base) ===
+OK: config.py restaurado do original (sem mudanca) [base]
+baixando CFG/USDT...
+baixando ADA/USDT...
+baixando ENA/USDT...
+
+[swing] 365 dias: 1000 -> 1000.19 USDT (+0.0%)
+Operações: 142 | acertos: 44% | média: +1.09% | duração: 3.0h a 145.0h (média 39.2h)
+Escada: média de 1.6 degraus | 19% chegaram a 100% | investido em média 47% do reservado
+Ainda abertas no fim: INIT/USDT -2.8%, PEPE/USDT +0.3%
+Pior queda do patrimônio no caminho: -9.2%
+Comparação — só comprar BTC e segurar: -34.8%
+Detalhes: backtest_swing.csv | treino: treino_backtest_swing.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+swing_365 concluido em 2026-11-28 22:14:10
+=== [2026-11-28 22:14:10] swing_730 (modo=swing dias=730 variante=base) ===
+OK: config.py restaurado do original (sem mudanca) [base]
+baixando CFG/USDT...
+baixando ADA/USDT...
+baixando ENA/USDT...
+
+[swing] 730 dias: 1000 -> 822.10 USDT (-17.8%)
+Operações: 320 | acertos: 42% | média: +0.86% | duração: 3.0h a 336.0h (média 41.2h)
+Escada: média de 1.7 degraus | 18% chegaram a 100% | investido em média 47% do reservado
+Ainda abertas no fim: INIT/USDT -2.8%, PEPE/USDT +0.3%
+Pior queda do patrimônio no caminho: -28.8%
+Comparação — só comprar BTC e segurar: -38.8%
+Detalhes: backtest_swing.csv | treino: treino_backtest_swing.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+swing_730 concluido em 2026-11-28 22:17:56
+=== [2026-11-28 22:17:56] suporte_180 (modo=suporte dias=180 variante=base) ===
+OK: config.py restaurado do original (sem mudanca) [base]
+baixando LTC/USDT...
+baixando TRX/USDT...
+baixando AVAX/USDT...
+baixando DOT/USDT...
+
+[suporte] 180 dias: 1000 -> 963.20 USDT (-3.7%)
+Operações: 51 | acertos: 31% | média: -0.89% | duração: 4.0h a 504.0h (média 94.8h)
+Escada: média de 1.2 degraus | 24% chegaram a 100% | investido em média 62% do reservado
+Pior queda do patrimônio no caminho: -10.1%
+Comparação — só comprar BTC e segurar: -16.4%
+Detalhes: backtest_suporte.csv | treino: treino_backtest_suporte.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+suporte_180 concluido em 2026-11-28 22:18:27
+=== [2026-11-28 22:18:27] suporte_365 (modo=suporte dias=365 variante=base) ===
+OK: config.py restaurado do original (sem mudanca) [base]
+baixando LTC/USDT...
+baixando TRX/USDT...
+baixando AVAX/USDT...
+baixando DOT/USDT...
+
+[suporte] 365 dias: 1000 -> 881.24 USDT (-11.9%)
+Operações: 102 | acertos: 31% | média: -0.95% | duração: 4.0h a 504.0h (média 83.1h)
+Escada: média de 1.2 degraus | 23% chegaram a 100% | investido em média 61% do reservado
+Pior queda do patrimônio no caminho: -14.7%
+Comparação — só comprar BTC e segurar: -34.8%
+Detalhes: backtest_suporte.csv | treino: treino_backtest_suporte.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+suporte_365 concluido em 2026-11-28 22:19:25
+=== [2026-11-28 22:19:25] suporte_730 (modo=suporte dias=730 variante=base) ===
+OK: config.py restaurado do original (sem mudanca) [base]
+baixando LTC/USDT...
+baixando TRX/USDT...
+baixando AVAX/USDT...
+baixando DOT/USDT...
+
+[suporte] 730 dias: 1000 -> 855.24 USDT (-14.5%)
+Operações: 220 | acertos: 30% | média: -0.89% | duração: 1.0h a 504.0h (média 64.7h)
+Escada: média de 1.3 degraus | 26% chegaram a 100% | investido em média 63% do reservado
+Pior queda do patrimônio no caminho: -19.0%
+Comparação — só comprar BTC e segurar: -38.8%
+Detalhes: backtest_suporte.csv | treino: treino_backtest_suporte.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+suporte_730 concluido em 2026-11-28 22:21:00
+=== [2026-11-28 22:21:00] hold_1500 (modo=hold dias=1500 variante=base) ===
+OK: config.py restaurado do original (sem mudanca) [base]
+baixando histórico de macro e medo/ganância...
+baixando BTC/USDT...
+baixando ETH/USDT...
+
+[hold] 1500 dias: 1000 -> 1830.21 USDT (+83.0%)
+Operações: 5 | acertos: 60% | média: +56.41% | duração: 2208.0h a 11880.0h (média 6043.2h)
+Escada: média de 2.6 degraus | 60% chegaram a 100% | investido em média 76% do reservado
+Pior queda do patrimônio no caminho: -32.3%
+Comparação — só comprar BTC e segurar: +209.2%
+Detalhes: backtest_hold.csv | treino: treino_backtest_hold.txt (notícias, geopolítica e fundamentos não têm histórico)
+codigo de saida: 0
+hold_1500 concluido em 2026-11-28 22:21:08
+=== [2026-11-28 22:21:08] swing_730_2degraus (modo=swing dias=730 variante=swing_730_2degraus) ===
+OK: swing_730_2degraus
+  antigo: escada=dict(fracao=0.2, degraus=3, distancia_atr=2.0)
+  novo:   escada=dict(fracao=0.2, degraus=2, distancia_atr=2.0)

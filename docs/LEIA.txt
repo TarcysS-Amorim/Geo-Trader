@@ -1,0 +1,73 @@
+PRINTS QUE FALTAM TIRAR
+=======================
+
+Esta pasta guarda as imagens do README. Nenhuma delas existe ainda: a lista abaixo é o roteiro
+do que precisa ser fotografado, em que ordem e com que cuidado.
+
+ANTES DE QUALQUER PRINT — o que NÃO pode aparecer na imagem
+-----------------------------------------------------------
+  - nenhuma chave de API, nem pedaço dela (BINANCE_KEY, BINANCE_SECRET, conteúdo de .pem);
+  - o nome do seu tópico do ntfy (NTFY_TOPICO) — quem lê o nome lê os seus avisos;
+  - o conteúdo do .env ou a saída de comando que imprima variável de ambiente;
+  - caminho com o seu usuário real, se você não quiser (ex.: /home/fulano/...). Dá pra rodar o
+    terminal com o prompt curto pra isso não entrar no quadro;
+  - saldo de conta de verdade, no modo demo ou real. Prefira SEMPRE o modo papel pros prints.
+
+Tire tudo no modo papel. Formato PNG, janela de uns 1200 px de largura, tema claro (fica melhor
+no GitHub, que mostra o README em claro por padrão pra quem não está logado).
+
+
+1. painel.png            ** o mais importante **
+   O painel web aberto no navegador, em http://127.0.0.1:8765, com os dois cards (BTC e ETH) e
+   pelo menos um gráfico visível. Ideal: um dia em que a borda de uma moeda esteja verde e a da
+   outra vermelha, pra mostrar os dois estados.
+   Como: nix-shell --run "python painel.py"   e abrir o endereço no navegador.
+
+2. painel-grafico.png
+   Só o gráfico de uma moeda, dando zoom: a linha do fechamento, a linha da média de 200 dias e,
+   se já houver, os marcadores ▲ (compra) e ▼ (venda). É a imagem que explica a estratégia
+   inteira sem uma palavra.
+
+3. status.png
+   O terminal com a saída de:
+       nix-shell --run "python tendencia_viva.py papel --status"
+   Mostra preço, média, distância até a média e a decisão do dia. Confira que o número do bolso
+   não te incomoda antes de publicar.
+
+4. testes.png
+   O terminal com a saída de:
+       nix-shell --run "python -m unittest discover -s testes -t ."
+   O "Ran 15 tests ... OK" é o que prova que a coisa é levada a sério. Se quiser mostrar o que
+   cada teste faz, use a versão com -v e corte a imagem nas primeiras linhas.
+
+5. flake-check.png
+   O terminal com:
+       nix --extra-experimental-features 'nix-command flakes' flake check
+   até o "all checks passed!".
+
+6. aviso-celular.png     ** foto do celular, não print do terminal **
+   A notificação do ntfy na tela de bloqueio ou na gaveta de notificações, mostrando uma compra
+   ou uma venda. ATENÇÃO: recorte ou borre o nome do tópico, que costuma aparecer embaixo do
+   título da notificação no app do ntfy.
+   Como gerar sem esperar o bot operar:
+       nix-shell --run "python tendencia_viva.py papel --teste-aviso"
+
+7. timer.png             (opcional)
+   O terminal com:
+       systemctl list-timers tendencia-bot.timer
+       journalctl -u tendencia-bot -n 20 --no-pager
+   Mostra que o bot é agendado e não fica ligado o tempo todo. Confira que o journal não tem
+   nenhuma linha de erro com caminho que você não queira mostrar.
+
+8. resultados.png        (opcional)
+   A tabela-resumo de pesquisa/resultados4/RESULTADOS4.md (as 7 estratégias x 6 períodos),
+   renderizada pelo GitHub. Serve pra ilustrar a seção "a história" do README.
+
+
+DEPOIS DE TIRAR
+---------------
+  - salve nesta pasta com exatamente os nomes acima;
+  - confira cada imagem em tamanho real, procurando canto de janela, aba de navegador e barra de
+    notificação — é onde vaza nome de arquivo e de usuário;
+  - referencie no README assim:  ![painel](docs/painel.png)
+  - as imagens entram no git normalmente (não há regra no .gitignore contra .png aqui).

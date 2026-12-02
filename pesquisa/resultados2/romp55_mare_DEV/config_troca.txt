@@ -1,0 +1,5 @@
+OK: romp55_mare (2 troca(s))
+  - rompimento=dict(dias=20, volume_min=1.5, max_esticado=0.03),
+  + rompimento=dict(dias=55, volume_min=1.5, max_esticado=0.03),
+  - risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=False,
+  + risco_min=-0.5, fng_max=None, fund_min=0.4, mare_longa=True,

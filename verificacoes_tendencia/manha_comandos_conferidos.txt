@@ -1,0 +1,19 @@
+sed -n '/imports/,/];/p' /etc/nixos/configuration.nix
+sudo nixos-rebuild switch
+systemctl list-timers tendencia-bot.timer
+sudo systemctl start tendencia-bot.service
+journalctl -u tendencia-bot -n 50 --no-pager
+cat ~/cripto_bot/log_tendencia_papel.txt
+touch ~/cripto_bot/.env; and chmod 600 ~/cripto_bot/.env
+read -s -P "BINANCE_DEMO_KEY: " chave
+read -s -P "BINANCE_DEMO_SECRET: " segredo
+printf 'BINANCE_DEMO_KEY=%s\nBINANCE_DEMO_SECRET=%s\n' $chave $segredo > ~/cripto_bot/.env
+set -gx BINANCE_DEMO_KEY $chave; set -gx BINANCE_DEMO_SECRET $segredo; set -e chave segredo
+ls -l ~/cripto_bot/.env
+cd ~/cripto_bot; and nix-shell --run "python tendencia_viva.py demo --teste-ordem"
+sed -i 's/modo = "papel"/modo = "demo"/' ~/cripto_bot/tendencia-bot.nix
+grep -n 'modo = ' ~/cripto_bot/tendencia-bot.nix
+sudo nixos-rebuild switch
+touch ~/cripto_bot/PARAR_TENDENCIA
+rm ~/cripto_bot/PARAR_TENDENCIA
+cd ~/cripto_bot; and nix-shell --run "python tendencia_viva.py papel --religar"

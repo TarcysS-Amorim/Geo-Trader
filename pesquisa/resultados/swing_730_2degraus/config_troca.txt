@@ -1,0 +1,3 @@
+OK: swing_730_2degraus
+  antigo: escada=dict(fracao=0.2, degraus=3, distancia_atr=2.0)
+  novo:   escada=dict(fracao=0.2, degraus=2, distancia_atr=2.0)
