@@ -74,6 +74,7 @@
                 diretorio = "/var/lib/tendencia-bot";
                 modo = "papel";
                 painel.enable = true;
+                agente.enable = true;          # o analista de IA, com o timer das 21:30
               };
             })
           ];

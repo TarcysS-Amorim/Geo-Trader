@@ -7,9 +7,15 @@
 #   services.tendencia-bot.modo = "papel";            # papel | demo | real
 #   services.tendencia-bot.horario = "*-*-* 00:10:00 UTC";
 #   services.tendencia-bot.painel.enable = true;
+#   services.tendencia-bot.agente.enable = true;      # o analista de IA, depois da rodada
 #
 # O serviço do bot é ONESHOT: o timer acorda ele uma vez por dia, ele decide, executa e sai.
 # O painel é SÓ LEITURA e de propósito NÃO recebe o arquivo de ambiente com as chaves.
+#
+# O AGENTE é outro oneshot, disparado DEPOIS do bot: ele lê as métricas, pede um resumo ao
+# modelo local e manda o relatório pro celular. Ele nunca manda ordem (veja agente/__init__.py).
+# Este módulo NÃO liga o Ollama: quem faz isso é o `services.ollama` do NixOS, e ele tem que
+# escutar só em 127.0.0.1. Sem Ollama no ar, o agente manda o relatório só com as contas.
 { config, lib, pkgs, ... }:
 
 let
@@ -94,6 +100,63 @@ in
         '';
       };
     };
+
+    agente = {
+      enable = mkEnableOption ''
+        o agente de IA ANALISTA: todo dia, depois da rodada do bot, ele lê as métricas e as
+        manchetes, escreve um relatório curto no celular e registra uma opinião em "modo sombra"
+        que NUNCA é executada. Ele não tem acesso a chave de API nem a nenhuma função que mande
+        ordem. Precisa de um Ollama no ar (services.ollama); sem ele, o relatório sai só com as
+        contas, sem IA'';
+
+      horario = mkOption {
+        type = types.str;
+        default = "*-*-* 21:30:00";
+        example = "*-*-* 21:30:00";
+        description = ''
+          Quando o agente roda, no formato `OnCalendar` do systemd. O padrão é 21:30 no fuso da
+          MÁQUINA (sem sufixo de fuso, o systemd usa o horário local) — vinte minutos depois da
+          rodada do bot, pra ele já ter o estado do dia gravado. Com a máquina no horário de
+          Brasília, o bot roda às 00:10 UTC (= 21:10 local) e o agente às 21:30 local, no mesmo
+          dia UTC. Em outro fuso, ajuste este valor ou use um horário com sufixo "UTC".
+          Confira com `systemd-analyze calendar "..."`.
+        '';
+      };
+
+      modelo = mkOption {
+        type = types.str;
+        default = "qwen3.5:4b";
+        example = "qwen2.5:3b";
+        description = ''
+          Modelo que o Ollama deve usar (precisa estar baixado: `ollama pull <modelo>`).
+          A comparação entre os candidatos está em pesquisa/agente/RESULTADO_MODELOS.md.
+        '';
+      };
+
+      ollamaUrl = mkOption {
+        type = types.str;
+        default = "http://127.0.0.1:11434";
+        description = ''
+          Onde o Ollama escuta. Deixe em 127.0.0.1: um Ollama aberto pra rede é um jeito fácil
+          de alguém de fora mandar o seu computador gerar o que quiser.
+        '';
+      };
+
+      timeoutSegundos = mkOption {
+        type = types.int;
+        default = 900;
+        description = ''
+          Quanto esperar o modelo responder. Num i5 antigo sem AVX2 uma rodada leva minutos:
+          por isso o padrão é folgado.
+        '';
+      };
+
+      threads = mkOption {
+        type = types.int;
+        default = 4;
+        description = "Quantos núcleos entregar ao modelo (o HEIMDALL tem 4).";
+      };
+    };
   };
 
   config = mkIf cfg.enable {
@@ -134,6 +197,57 @@ in
         Persistent = true;                            # PC desligado na hora? roda quando ligar
         RandomizedDelaySec = 120;                     # não bate na API no segundo exato
         Unit = "tendencia-bot.service";
+      };
+    };
+
+    # ------------------------------------------------------------------ agente de IA (analista)
+    systemd.services.tendencia-agente = mkIf cfg.agente.enable {
+      description = "agente analista do bot da média de 200 dias (${cfg.modo})";
+      wants = [ "network-online.target" ];
+      after = [ "network-online.target" "tendencia-bot.service" ];
+      environment = {
+        PYTHONUNBUFFERED = "1";
+        TZ = "UTC";
+        AGENTE_MODELO = cfg.agente.modelo;
+        OLLAMA_URL = cfg.agente.ollamaUrl;
+        AGENTE_TIMEOUT_S = toString cfg.agente.timeoutSegundos;
+        AGENTE_THREADS = toString cfg.agente.threads;
+      };
+      serviceConfig = {
+        Type = "oneshot";
+        User = cfg.user;
+        Group = cfg.group;
+        WorkingDirectory = cfg.diretorio;
+        # relatório e opinião sombra, nesta ordem; o "-" deixa o segundo rodar mesmo se o
+        # primeiro falhar, porque são independentes
+        ExecStart = [
+          "${cfg.pacote}/bin/tendencia-agente relatorio --modo ${cfg.modo}"
+          "-${cfg.pacote}/bin/tendencia-agente sombra --modo ${cfg.modo}"
+        ];
+        # o agente recebe o arquivo de ambiente só por causa do NTFY_TOPICO (é por ele que o
+        # relatório chega no celular). Ele não lê nem usa as variáveis da Binance.
+        EnvironmentFile = lib.mkIf (cfg.arquivoAmbiente != null) "-${cfg.arquivoAmbiente}";
+        TimeoutStartSec = cfg.agente.timeoutSegundos * 3;
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectSystem = "strict";
+        ProtectHome = "read-only";
+        ReadWritePaths = [ cfg.diretorio ];
+        ProtectKernelTunables = true;
+        ProtectControlGroups = true;
+        RestrictSUIDSGID = true;
+        LockPersonality = true;
+      };
+    };
+
+    systemd.timers.tendencia-agente = mkIf cfg.agente.enable {
+      description = "dispara o agente analista em ${cfg.agente.horario}";
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = cfg.agente.horario;
+        Persistent = true;
+        RandomizedDelaySec = 120;
+        Unit = "tendencia-agente.service";
       };
     };
 
