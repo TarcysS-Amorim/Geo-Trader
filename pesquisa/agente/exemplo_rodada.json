@@ -1,0 +1,73 @@
+{
+ "modelo": "qwen3.5:4b",
+ "origem": "qwen3.5:4b",
+ "relatorio": "- Sua carteira tem um valor total de mil e vinte dólares, sem lucro ou prejuízo registrado até agora.\n- A regra dos duzentos dias mostra que o preço atual está quase dez por cento abaixo da média histórica recente.\n- Ambas as criptomoedas listadas estão em estado de espera, aguardando a próxima vela de mercado para decidir.\n- Não há manchetes hoje para influenciar essa análise técnica ou sugerir novas ações.\n- O saldo disponível para compra é menor que o valor total devido à queda percentual observada.\n(qwen3.5:4b; 0 manchetes)",
+ "mensagem_ntfy": {
+  "topic": "teste-local",
+  "title": "relatório do dia (papel)",
+  "message": "- Sua carteira tem um valor total de mil e vinte dólares, sem lucro ou prejuízo registrado até agora.\n- A regra dos duzentos dias mostra que o preço atual está quase dez por cento abaixo da média histórica recente.\n- Ambas as criptomoedas listadas estão em estado de espera, aguardando a próxima vela de mercado para decidir.\n- Não há manchetes hoje para influenciar essa análise técnica ou sugerir novas ações.\n- O saldo disponível para compra é menor que o valor total devido à queda percentual observada.\n(qwen3.5:4b; 0 manchetes)",
+  "priority": 3,
+  "tags": [
+   "bar_chart"
+  ]
+ },
+ "descartadas": [],
+ "medidas": {
+  "modelo": "qwen3.5:4b",
+  "tokens_saida": 135,
+  "segundos": 36.3,
+  "tokens_s": 6.71
+ },
+ "sombra": {
+  "dia": "2026-12-02",
+  "quando": "2026-12-02T04:23:17",
+  "modo": "papel",
+  "modelo": "qwen3.5:4b",
+  "opinioes": [
+   {
+    "moeda": "BTC/USDT",
+    "acao": "esperar",
+    "confianca": 0.65,
+    "motivos": [
+     "preco abaixo da media200",
+     "distancia negativa de 9%",
+     "sem manchetes hoje"
+    ],
+    "manchetes": [],
+    "manchetes_titulos": []
+   },
+   {
+    "moeda": "ETH/USDT",
+    "acao": "esperar",
+    "confianca": 0.65,
+    "motivos": [
+     "preco abaixo da media200",
+     "distancia negativa de 9%",
+     "sem manchetes hoje"
+    ],
+    "manchetes": [],
+    "manchetes_titulos": []
+   }
+  ],
+  "mercado": {
+   "BTC/USDT": {
+    "preco": 60000.0,
+    "media200": 65984.96,
+    "distancia_pct": -9.07,
+    "estado": "USDT",
+    "decisao_hoje": "USDT"
+   },
+   "ETH/USDT": {
+    "preco": 1600.0,
+    "media200": 1759.6,
+    "distancia_pct": -9.07,
+    "estado": "USDT",
+    "decisao_hoje": "USDT"
+   }
+  },
+  "manchetes_lidas": 0,
+  "manchetes_suspeitas": 0,
+  "suspeita_de_injecao": false,
+  "executado": false
+ }
+}
