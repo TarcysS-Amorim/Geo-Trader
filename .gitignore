@@ -34,3 +34,6 @@ pesquisa/heimdall/saida/
 pesquisa/heimdall/vistos.json
 pesquisa/heimdall/historico.txt
 pesquisa/heimdall/*.log
+
+# ---- agente de IA: manchetes do dia, lista de vistas e as opiniões sombra ----
+agente/dados/

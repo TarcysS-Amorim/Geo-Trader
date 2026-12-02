@@ -39,9 +39,10 @@ _SEGREDO = re.compile(r"(?i)(api[-_]?key|secret|signature|token|password|senha|p
 _LONGO = re.compile(r"\b[A-Za-z0-9]{32,}\b")                   # cara de chave/assinatura
 _QUERY = re.compile(r"(https?://[^\s?]+)\?[^\s]*")             # tira a query string da URL
 LIMITE = 300                                                   # caracteres por mensagem de erro
+LIMITE_RELATORIO = 1200                                        # caracteres do relatório do agente
 
 
-def limpar(texto):
+def limpar(texto, limite=LIMITE):
     """Tira do texto o que não pode ir pro celular: caminhos do sistema, chaves e assinaturas."""
     t = str(texto).replace("\r", " ")
     t = _QUERY.sub(r"\1?<omitido>", t)
@@ -49,7 +50,14 @@ def limpar(texto):
     t = _LONGO.sub("<omitido>", t)
     t = _CAMINHO.sub("<caminho>", t)
     t = " ".join(t.split())
-    return t[:LIMITE] + ("…" if len(t) > LIMITE else "")
+    return t[:limite] + ("…" if len(t) > limite else "")
+
+
+def limpar_linhas(texto, por_linha=400, total=LIMITE_RELATORIO):
+    """A mesma faxina, mas preservando as quebras de linha (o relatório do agente tem várias)."""
+    linhas = [limpar(l, por_linha) for l in str(texto).splitlines()]
+    t = "\n".join(l for l in linhas if l)
+    return t[:total] + ("…" if len(t) > total else "")
 
 
 def _numero(v, casas=2):
@@ -124,6 +132,13 @@ class Avisos:
     def erro(self, texto, moeda=None):
         corpo = (f"moeda: {moeda}\n" if moeda else "") + f"erro: {limpar(texto)}\nmodo: {self.modo}"
         return self._mandar(f"erro na rodada ({self.modo})", corpo, 4, ["rotating_light"])
+
+    def relatorio(self, texto, titulo=None):
+        """O relatório diário do agente de IA. O texto chega aqui já validado pelo agente
+        (formato conferido e números conferidos); aqui ele só passa pela mesma faxina de sempre,
+        pra garantir que nenhum caminho ou chave escape pro celular."""
+        return self._mandar(titulo or f"relatório do dia ({self.modo})",
+                            limpar_linhas(texto), 3, ["bar_chart"])
 
     def teste(self):
         """O --teste-aviso: manda uma notificação e não mexe em mais nada."""
