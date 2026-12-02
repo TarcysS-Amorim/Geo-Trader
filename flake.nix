@@ -22,6 +22,9 @@
 
       # ---------------------------------------------------------------- nix develop / nix-shell
       # O shell.nix continua funcionando sozinho (nix-shell, sem flakes); aqui ele é reaproveitado.
+      # É dele que vêm o Python do bot e o `ollama` (só CPU) que o agente de IA usa pra
+      # desenvolver e testar. Em produção quem liga o Ollama é o NixOS (services.ollama), não
+      # este flake: o módulo do bot nunca sobe modelo nenhum.
       devShells = porSistema (pkgs: {
         default = import ./shell.nix { inherit pkgs; };
       });
