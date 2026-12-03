@@ -11,7 +11,7 @@ viver só no README. Ela é verificada aqui de três jeitos:
   2. OBJETOS CARREGADOS — depois de importar o pacote, nenhum módulo pode ter, no seu espaço de
      nomes, um objeto chamado como as funções que mandam ordem;
   3. COMPORTAMENTO — com tudo dando errado (Ollama fora, internet fora, ntfy fora), rodar o
-     relatório e a sombra não pode mudar um byte do estado do bot.
+     relatório e uma consulta não pode mudar um byte do estado do bot.
 
 Se amanhã alguém "só pra testar" importar o Mercado dentro do agente, este teste cai.
 """
@@ -134,29 +134,29 @@ class TesteAgenteSemPoder(unittest.TestCase):
         return digital
 
     def test_tudo_fora_do_ar_nao_mexe_no_estado(self):
+        from agente import cerebro
         from agente import relatorio as rel
-        from agente import sombra as sb
         morto = {"modelo": "nao-existe", "url": "http://127.0.0.1:1",   # porta fechada de propósito
                  "timeout_s": 2, "num_thread": 1, "num_ctx": 1024,
                  "keep_alive": "0", "max_manchetes": 5}
         with Caixa() as caixa:
             estado_de_mentira(caixa.pasta)
             antes = self._impressao_digital(caixa.pasta)
-            dados = os.path.join(caixa.pasta, "dados_do_agente")
 
             with redirect_stdout(io.StringIO()):
                 r = rel.rodar("papel", caixa.pasta, leitura=LeituraFalsa(), config=morto,
                               enviar=True, colher_noticias=False,
                               avisador=_AvisadorMorto())
-                s = sb.rodar("papel", caixa.pasta, leitura=LeituraFalsa(), config=morto,
-                             colher_noticias=False, pasta_dados=dados)
+                resposta, _detalhes, erro = cerebro.consultar(
+                    {"moeda": "BTC/USDT", "preco": 60000.0}, manchetes=[], config=morto)
             depois = self._impressao_digital(caixa.pasta)
 
         self.assertEqual(antes, depois, "o agente mexeu em arquivo do bot com tudo fora do ar")
         self.assertEqual(r["origem"], "sem IA")
         self.assertGreaterEqual(len(r["linhas"]), 3, "o relatório sem IA ficou vazio")
         self.assertFalse(r["enviado"])
-        self.assertFalse(s["gravado"], "gravou opinião sombra sem resposta do modelo")
+        self.assertIsNone(resposta, "inventou uma opinião sem resposta do modelo")
+        self.assertIn("modelo:", erro)
 
     def test_estado_e_aberto_so_pra_leitura(self):
         """Prova direta: com o arquivo de estado somente-leitura, tudo continua funcionando."""
@@ -171,20 +171,20 @@ class TesteAgenteSemPoder(unittest.TestCase):
                 os.chmod(arquivo, 0o644)
         self.assertEqual(m["patrimonio"], 1020.0)
 
-    def test_sombra_so_acrescenta_linha(self):
+    def test_consultas_jsonl_so_acrescenta_linha(self):
         """O jsonl é histórico: o que já está escrito não pode mudar."""
-        from agente import sombra as sb
+        import consulta_ia
         with Caixa() as caixa:
             dados = os.path.join(caixa.pasta, "dados")
-            sb.acrescentar({"dia": "2026-01-01", "opinioes": []}, dados)
-            with open(sb.caminho(dados), encoding="utf-8") as f:
+            consulta_ia.acrescentar({"data": "2026-01-01", "moeda": "BTC/USDT"}, dados)
+            with open(consulta_ia.caminho(dados), encoding="utf-8") as f:
                 primeira = f.readline()
-            sb.acrescentar({"dia": "2026-01-02", "opinioes": []}, dados)
-            with open(sb.caminho(dados), encoding="utf-8") as f:
+            consulta_ia.acrescentar({"data": "2026-01-02", "moeda": "BTC/USDT"}, dados)
+            with open(consulta_ia.caminho(dados), encoding="utf-8") as f:
                 linhas = f.readlines()
         self.assertEqual(len(linhas), 2)
-        self.assertEqual(linhas[0], primeira, "a primeira linha do sombra.jsonl foi reescrita")
-        self.assertEqual(json.loads(linhas[1])["dia"], "2026-01-02")
+        self.assertEqual(linhas[0], primeira, "a primeira linha do consultas.jsonl foi reescrita")
+        self.assertEqual(json.loads(linhas[1])["data"], "2026-01-02")
 
 
 class _AvisadorMorto:

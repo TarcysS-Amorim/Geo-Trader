@@ -37,7 +37,7 @@ import json
 import time
 
 from config import AGENTE
-from agente import metricas as met
+import fatos
 from agente import modelo as mod
 from agente import noticias as noti
 from agente import protecao as prot
@@ -66,9 +66,9 @@ SCHEMA = {
     "required": ["acao", "confianca", "motivos"],
 }
 
-# Campos aceitos no corpo do POST, além de "moeda". É a MESMA lista que o `metricas.para_opiniao`
-# monta — as duas pontas do cabo falando a mesma língua.
-CAMPOS = tuple(c for c in met.CAMPOS_DA_OPINIAO if c != "simbolo")
+# Campos aceitos no corpo do POST, além de "moeda". É a MESMA lista do `fatos.py` que o bot usa
+# pra montar a pergunta — as duas pontas do cabo falando a mesma língua.
+CAMPOS = tuple(c for c in fatos.CAMPOS_DA_OPINIAO if c != "simbolo")
 OBRIGATORIOS = ("moeda", "preco")
 
 

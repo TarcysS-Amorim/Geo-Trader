@@ -2,7 +2,8 @@
 #
 #   tendencia-bot ..... a regra dos 200 dias (tendencia_viva.py)
 #   tendencia-painel .. o painel web só-leitura (painel.py)
-#   tendencia-agente .. o agente de IA analista (python -m agente), que nunca manda ordem
+#   tendencia-agente .. o agente de IA analista (python -m agente), que nunca manda ordem;
+#                       é ele também que sobe o serviço de consulta (python -m agente consulta)
 #
 # Os dois gravam/leem no diretório ATUAL (estado, log, csv), então quem chama escolhe a pasta de
 # trabalho — é o que o módulo em nix/modulo.nix faz com o WorkingDirectory do systemd.
@@ -21,8 +22,8 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
 
     mkdir -p $out/share/tendencia-bot $out/bin
-    cp config.py sinal_tendencia.py avisos.py tendencia_viva.py painel.py \
-       $out/share/tendencia-bot/
+    cp config.py sinal_tendencia.py fatos.py consulta_ia.py avisos.py tendencia_viva.py \
+       painel.py $out/share/tendencia-bot/
     cp -r agente $out/share/tendencia-bot/agente
     rm -rf $out/share/tendencia-bot/agente/__pycache__ $out/share/tendencia-bot/agente/dados
 

@@ -24,12 +24,17 @@ comprado" / "tem que estar em USDT"), e quando o bolso já está nesse estado na
 arquivo PARAR_TENDENCIA .... vende TUDO e desliga a estratégia
                              (pra religar: apague o arquivo e rode com --religar)
 Arquivos: estado_tendencia_<modo>.json, operacoes_tendencia_<modo>.csv, log_tendencia_<modo>.txt
+
+A IA (consulta_ia.py): depois que a regra decide, e só quando IA["nivel_ia"] não é "desligado",
+o bot pergunta a opinião do cérebro e grava a conversa em agente/dados/consultas.jsonl. No nível
+"sombra" a opinião é só registrada; a decisão final continua sendo a da regra, byte por byte.
 """
 import csv, json, os, sys, time
 import pandas as pd
 from config import C, TRAVAS, TENDENCIA
 from sinal_tendencia import decidir
 import avisos
+import consulta_ia
 
 ESCORREGAO = 0.0005          # modo papel: 0,05% contra a gente, igual ao trader.py
 FRASE_RISCO = "EU ASSUMO O RISCO"
@@ -368,9 +373,23 @@ def rodar(modo, mercado=None, seco=False, religar=False, hoje=None, aviso=None):
         tem = bolso["unidades"] > 0
         base = dict(moeda=s, vela=vela, preco=round(fech, 2), media=round(media, 2),
                     alvo="comprado" if alvo else "USDT", agora="comprado" if tem else "USDT")
-        if alvo == tem:
-            anotar(modo, **base, decisao="nada", motivo="o bolso já está no estado certo")
-        elif alvo:
+
+        # A REGRA DECIDE PRIMEIRO, sozinha. Só depois a IA é consultada — e ela nunca recebe
+        # esta decisão (o `consulta_ia` monta a pergunta com a lista branca do fatos.py).
+        # Nos níveis "desligado" e "sombra", `acao` é sempre igual a `acao_regra`.
+        acao_regra = consulta_ia.acao_da_regra(alvo, tem)
+        acao, consulta = consulta_ia.consultar(s, diario, acao_regra, modo=modo, preco=fech)
+        if consulta:
+            r = consulta.get("resposta") or {}
+            anotar(modo, moeda=s, decisao="ia", nivel=consulta["nivel"],
+                   ia=r.get("acao", "—"), confianca=r.get("confianca", "—"),
+                   regra=acao_regra, final=acao, motivo=consulta["motivo_final"])
+
+        if acao == "nada":
+            motivo = ("o bolso já está no estado certo" if acao_regra == "nada"
+                      else "compra segurada pelo freio da IA")
+            anotar(modo, **base, decisao="nada", motivo=motivo)
+        elif acao == "comprar":
             anotar(modo, **base, decisao="comprar", motivo="fechamento de ontem acima da média")
             n += executar_compra(mer, modo, s, bolso, "acima_da_media", media, seco, aviso)
         else:

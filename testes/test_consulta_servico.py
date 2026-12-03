@@ -24,6 +24,7 @@ import urllib.request
 from testes.comum import Caixa
 from testes.comum_agente import OllamaFalso
 
+import fatos
 from agente import cerebro
 from agente import servidor as srv
 
@@ -164,9 +165,8 @@ class TesteOQueSai(unittest.TestCase):
         self.assertLess(prompt.index("INÍCIO DOS DADOS"), prompt.index("BANANADEPRATA"))
 
     def test_prompt_nao_leva_nada_da_regra(self):
-        from agente import metricas as met
         _r, _d, _e, prompt = self._consulta(resposta())
-        for proibido in met.FORA_DA_OPINIAO:
+        for proibido in fatos.FORA_DA_OPINIAO:
             self.assertNotIn(proibido, prompt)
         self.assertIn("variacao_7d_pct", prompt)
 

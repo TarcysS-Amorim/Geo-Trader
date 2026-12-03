@@ -75,6 +75,28 @@ AGENTE = {
     "pasta_dados": os.getenv("AGENTE_DADOS", "agente/dados"),
 }
 
+# CÉREBRO E BRAÇOS (consulta_ia.py) — o que o BOT faz com a opinião da IA.
+# Antes de decidir, o bot calcula a decisão da regra sozinho e então pergunta ao serviço de
+# consulta o que a IA acha. A IA nunca recebe a decisão da regra (a lista do que vai na pergunta
+# está no fatos.py). Sem resposta, com timeout ou com resposta inválida, o bot segue a regra.
+#  nivel_ia ............. "desligado" (nem pergunta), "sombra" (pergunta, grava e ignora) ou
+#                         "freio" (escrito e testado, mas DESLIGADO: o módulo NixOS não aceita).
+#                         O serviço do bot recebe isto do NixOS; o padrão aqui é o mais seguro
+#  consulta_url ......... onde o cérebro escuta. Noutra máquina, aponte pra ela (e libere no
+#                         firewall DELA só o IP do bot, naquela porta)
+#  consulta_timeout ..... segundos de espera por moeda. No HEIMDALL (i5-3470S, sem GPU) uma
+#                         resposta leva de 4 a 9 minutos: o padrão é folgado de propósito
+#  freio_confianca_min .. o freio só segura uma compra quando a IA disser "esperar" com
+#                         confiança ACIMA disto
+#  pasta_dados .......... onde fica o consultas.jsonl (o histórico da conversa, fora do git)
+IA = {
+    "nivel_ia": os.getenv("NIVEL_IA", "desligado"),
+    "consulta_url": os.getenv("CONSULTA_URL", "http://127.0.0.1:8766/consulta"),
+    "consulta_timeout": int(os.getenv("CONSULTA_TIMEOUT_S", "600")),
+    "freio_confianca_min": float(os.getenv("FREIO_CONFIANCA_MIN", "0.8")),
+    "pasta_dados": os.getenv("AGENTE_DADOS", "agente/dados"),
+}
+
 # SERVIÇO DE CONSULTA (agente/servidor.py) — o "cérebro" que o bot pergunta antes de decidir.
 # Ele escuta SÓ em 127.0.0.1 (isso está travado no código, não é opção) e responde a um único
 # endpoint, POST /consulta. Não carrega o arquivo de ambiente, não vê chave nenhuma e não manda

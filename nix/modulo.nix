@@ -181,9 +181,102 @@ in
         description = "Quantos núcleos entregar ao modelo (o HEIMDALL tem 4).";
       };
     };
+
+    # ---------------------------------------------------------------- cérebro e braços
+    ia = {
+      nivel = mkOption {
+        type = types.enum [ "desligado" "sombra" "freio" ];
+        default = if cfg.agente.enable then "sombra" else "desligado";
+        defaultText = lib.literalExpression ''"sombra" quando agente.enable, senão "desligado"'';
+        example = "sombra";
+        description = ''
+          O que o bot faz com a opinião da IA, ANTES de decidir:
+
+          `desligado` — nem pergunta. O bot é exatamente o de antes da IA existir.
+
+          `sombra` — pergunta, grava a conversa em `agente/dados/consultas.jsonl` e IGNORA a
+          resposta. A decisão final é sempre a da regra dos 200 dias. É o padrão quando o agente
+          está ligado, e é assim que se junta histórico honesto pra, meses depois, saber se
+          valeria a pena ouvir.
+
+          `freio` — a única interferência permitida: um "comprar" da regra vira "esperar" quando
+          a IA diz "esperar" com confiança acima de `freioConfiancaMinima`. Ela nunca cria compra
+          nem venda. Está escrito e testado, mas este módulo AINDA NÃO ACEITA este nível: antes
+          disso, o critério de pesquisa/agente/CRITERIO.md tem que ser atingido.
+        '';
+      };
+
+      consultaPorta = mkOption {
+        type = types.port;
+        default = 8766;
+        description = ''
+          Porta do serviço de consulta. Ele escuta SEMPRE em 127.0.0.1 (travado no
+          agente/servidor.py): pra perguntar de outra máquina, use túnel SSH ou VPN com o
+          firewall liberando só o IP do bot nesta porta.
+        '';
+      };
+
+      consultaUrl = mkOption {
+        type = types.str;
+        default = "http://127.0.0.1:${toString cfg.ia.consultaPorta}/consulta";
+        defaultText = lib.literalExpression ''"http://127.0.0.1:''${consultaPorta}/consulta"'';
+        example = "http://10.0.0.7:8766/consulta";
+        description = ''
+          Onde o BOT vai perguntar. Na mesma máquina, o padrão serve. Com o bot numa máquina e o
+          cérebro em outra, aponte pro endereço da máquina do cérebro.
+        '';
+      };
+
+      consultaTimeoutSegundos = mkOption {
+        type = types.int;
+        default = 600;
+        description = ''
+          Quanto o bot espera por moeda. Num i5 antigo sem GPU uma resposta leva de 4 a 9
+          minutos, então o padrão é folgado. O `TimeoutStartSec` do serviço do bot é calculado
+          a partir daqui, com folga pras duas moedas.
+        '';
+      };
+
+      freioConfiancaMinima = mkOption {
+        type = types.float;
+        default = 0.8;
+        description = ''
+          Só vale no nível `freio`: a IA precisa dizer "esperar" com confiança ACIMA disto pra
+          segurar uma compra da regra.
+        '';
+      };
+    };
   };
 
   config = mkIf cfg.enable {
+    assertions = [
+      {
+        # O freio existe no código e nos testes, mas ainda não pode ser ligado em produção:
+        # antes disso é preciso atingir o critério de pesquisa/agente/CRITERIO.md (6 meses de
+        # consultas limpas, 5 casos de freio e a simulação não terminando pior que a regra pura).
+        assertion = cfg.ia.nivel != "freio";
+        message = ''
+          services.tendencia-bot.ia.nivel = "freio" ainda não é aceito por este módulo.
+
+          O freio (transformar um "comprar" da regra em "esperar" quando a IA diz esperar com
+          confiança alta) está escrito e testado, mas desligado de propósito. Pra liberar, o
+          critério escrito ANTES de ver os dados precisa ser atingido — leia
+          pesquisa/agente/CRITERIO.md e rode `python -m agente avaliar`, que diz "critério
+          atingido" ou "ainda não", e por quê.
+
+          Por enquanto use "sombra" (pergunta, grava e ignora) ou "desligado".
+        '';
+      }
+      {
+        assertion = cfg.ia.nivel == "desligado" || cfg.agente.enable;
+        message = ''
+          services.tendencia-bot.ia.nivel = "${cfg.ia.nivel}" precisa de alguém pra perguntar:
+          ligue services.tendencia-bot.agente.enable (que sobe o serviço de consulta) ou aponte
+          ia.consultaUrl pra a máquina onde o agente roda.
+        '';
+      }
+    ];
+
     systemd.services.tendencia-bot = {
       description = "estratégia da média de 200 dias (${cfg.modo})";
       wants = [ "network-online.target" ];
@@ -191,6 +284,10 @@ in
       environment = {
         PYTHONUNBUFFERED = "1";
         TZ = "UTC";                                   # a vela diária da Binance fecha em UTC
+        NIVEL_IA = cfg.ia.nivel;
+        CONSULTA_URL = cfg.ia.consultaUrl;
+        CONSULTA_TIMEOUT_S = toString cfg.ia.consultaTimeoutSegundos;
+        FREIO_CONFIANCA_MIN = toString cfg.ia.freioConfiancaMinima;
       };
       serviceConfig = {
         Type = "oneshot";                             # roda, faz o que tem que fazer e sai
@@ -198,7 +295,12 @@ in
         Group = cfg.group;
         WorkingDirectory = cfg.diretorio;
         ExecStart = "${cfg.pacote}/bin/tendencia-bot ${cfg.modo}";
-        TimeoutStartSec = 600;
+        # a rodada normal leva segundos; com a IA ligada ela espera UMA consulta POR MOEDA, e
+        # no i5 do HEIMDALL cada uma leva minutos. Daí a conta: duas consultas + 300 s de folga
+        # pro resto da rodada (velas, ordens, resumo).
+        TimeoutStartSec =
+          if cfg.ia.nivel == "desligado" then 600
+          else 2 * cfg.ia.consultaTimeoutSegundos + 300;
         # o "-" na frente diz ao systemd pra não falhar se o arquivo não existir
         EnvironmentFile = map (a: "-${a}")
           (lib.filter (a: a != null) [ cfg.arquivoAmbiente cfg.arquivoAvisos ]);
@@ -243,12 +345,10 @@ in
         User = cfg.user;
         Group = cfg.group;
         WorkingDirectory = cfg.diretorio;
-        # relatório e opinião sombra, nesta ordem; o "-" deixa o segundo rodar mesmo se o
-        # primeiro falhar, porque são independentes
-        ExecStart = [
-          "${cfg.pacote}/bin/tendencia-agente relatorio --modo ${cfg.modo}"
-          "-${cfg.pacote}/bin/tendencia-agente sombra --modo ${cfg.modo}"
-        ];
+        # SÓ o relatório. A opinião do dia saiu daqui: quem pergunta é o bot, na hora de
+        # decidir (ver consulta_ia.py). Duas opiniões no mesmo dia, vindas de lugares
+        # diferentes, estragariam o placar do `avaliar`.
+        ExecStart = "${cfg.pacote}/bin/tendencia-agente relatorio --modo ${cfg.modo}";
         # o agente recebe SÓ o arquivo do ntfy (é por ele que o relatório chega no celular).
         # As chaves da Binance ficam no arquivoAmbiente, que nunca chega aqui.
         EnvironmentFile = lib.mkIf (cfg.arquivoAvisos != null) "-${cfg.arquivoAvisos}";

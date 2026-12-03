@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
-Peças compartilhadas pelos testes do agente. Tudo OFFLINE: um Ollama falso e um ntfy falso, os
-dois em 127.0.0.1 numa porta sorteada, e uma leitura de mercado de mentira.
+Peças compartilhadas pelos testes do agente. Tudo OFFLINE: um Ollama falso, um ntfy falso e um
+serviço de consulta falso — os três em 127.0.0.1 numa porta SORTEADA (as portas 8765, 8766 e
+11434 são dos serviços de verdade e nenhum teste encosta nelas) — e uma leitura de mercado de
+mentira.
 
 Nenhum teste daqui sai da máquina, lê `.env` ou encosta nos arquivos de verdade do bot.
 """
@@ -9,6 +11,7 @@ import json
 import os
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pandas as pd
@@ -122,6 +125,71 @@ class NtfyFalso:
             pass
 
 
+# ----------------------------------------------------------------- serviço de consulta falso
+class ConsultaFalsa:
+    """Faz o papel do serviço de consulta (o cérebro) pro BOT, numa porta SORTEADA.
+
+    Guarda tudo que recebeu — é com isso que o teste prova que a decisão da regra nunca é
+    enviada. `respostas` é a fila do que devolver; cada item pode ser:
+
+        dict ........... vira o corpo JSON de um 200
+        ("erro", n) .... devolve o código HTTP n com {"erro": ...}
+        "texto cru" .... devolve esse texto como corpo (pra testar JSON quebrado)
+        ("demora", s) .. dorme s segundos antes de responder (pra testar timeout)
+    """
+
+    def __init__(self, respostas=()):
+        self.respostas = list(respostas)
+        self.recebidos = []
+        dono = self
+
+        class Alca(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def _responder(self, codigo, corpo):
+                dados = corpo if isinstance(corpo, bytes) else json.dumps(corpo).encode("utf-8")
+                self.send_response(codigo)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(dados)))
+                self.end_headers()
+                self.wfile.write(dados)
+
+            def do_POST(self):
+                n = int(self.headers.get("Content-Length") or 0)
+                dono.recebidos.append(json.loads(self.rfile.read(n).decode("utf-8")))
+                r = dono.respostas.pop(0) if dono.respostas else {"acao": "esperar",
+                                                                  "confianca": 0.5,
+                                                                  "motivos": [],
+                                                                  "manchetes_usadas": []}
+                if isinstance(r, tuple) and r[0] == "erro":
+                    return self._responder(int(r[1]), {"erro": "deu ruim"})
+                if isinstance(r, tuple) and r[0] == "demora":
+                    time.sleep(float(r[1]))
+                    r = {"acao": "esperar", "confianca": 0.5, "motivos": [],
+                         "manchetes_usadas": []}
+                if isinstance(r, str):
+                    return self._responder(200, r.encode("utf-8"))
+                self._responder(200, r)
+
+            def log_message(self, *a):
+                pass
+
+        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), Alca)
+        self.srv.daemon_threads = True
+        self.url = f"http://127.0.0.1:{self.srv.server_address[1]}/consulta"
+
+    def __enter__(self):
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        return self
+
+    def __exit__(self, *a):
+        try:
+            self.srv.shutdown()
+            self.srv.server_close()
+        except Exception:
+            pass
+
+
 # ----------------------------------------------------------------- mercado de mentira
 class LeituraFalsa:
     """Velas e preços inventados, sem rede. Repare no que ela NÃO tem: comprar, vender, saldo."""
@@ -173,11 +241,11 @@ def resposta_boa(metricas=None, linhas=None):
     return json.dumps({"linhas": linhas}, ensure_ascii=False)
 
 
-def resposta_sombra(acao="esperar", confianca=0.5, motivos=None, moedas=("BTC/USDT", "ETH/USDT")):
-    return json.dumps({"opinioes": [
-        {"moeda": m, "acao": acao, "confianca": confianca,
-         "motivos": motivos or ["preço abaixo da média de 200 dias"], "manchetes": []}
-        for m in moedas]}, ensure_ascii=False)
+def resposta_consulta(acao="esperar", confianca=0.5, motivos=None, manchetes=()):
+    """O que o MODELO responderia numa consulta (uma moeda por vez)."""
+    return json.dumps({"acao": acao, "confianca": confianca,
+                       "motivos": list(motivos or ["variação de 7 dias negativa"]),
+                       "manchetes": list(manchetes)}, ensure_ascii=False)
 
 
 def resposta_quebrada():
