@@ -13,6 +13,10 @@ A conclusão honesta, por enquanto, é "ainda não dá pra concluir nada". Um pu
 diz se o modelo é bom: ele pode ter acertado por sorte, e as duas janelas de preço se sobrepõem.
 Por isso o aviso sobre o tamanho da amostra vem PRIMEIRO, antes de qualquer número.
 
+A v1 das opiniões (gravada quando a IA ainda recebia a média e a decisão da regra no prompt)
+está em `sombra_v1.jsonl` e NÃO entra em conta nenhuma: o `sb.ler_tudo` abre só o `sombra.jsonl`.
+Eram respostas a outra pergunta.
+
 Nada aqui muda o estado do bot nem o sombra.jsonl: é tudo leitura.
 """
 import time

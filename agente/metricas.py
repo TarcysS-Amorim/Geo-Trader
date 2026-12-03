@@ -125,6 +125,54 @@ def comprar_e_segurar(lista_aportes, series, precos):
             "aportado": round(total, 2)}, None
 
 
+# ----------------------------------------------------------------- o que a IA pode ver
+# Variação e volume são FATOS do preço, sem nada da regra dentro. São eles (e só eles) que vão
+# para o modelo quando a pergunta é "o que você faria?" — ver `para_opiniao`.
+JANELAS_VARIACAO = (7, 30)
+
+
+def variacoes(diario):
+    """Variação percentual de 7 e de 30 dias e o volume da última vela diária JÁ FECHADA.
+
+    Janela sem histórico suficiente é OMITIDA (nada de preencher com chute).
+    """
+    saida = {}
+    fechamentos = diario["close"]
+    if len(fechamentos) < 2:
+        return saida
+    ultimo = float(fechamentos.iloc[-1])
+    for dias in JANELAS_VARIACAO:
+        if len(fechamentos) > dias:
+            antes = float(fechamentos.iloc[-1 - dias])
+            if antes:
+                saida[f"variacao_{dias}d_pct"] = round((ultimo / antes - 1) * 100, 2)
+    if "vol" in diario:
+        saida["volume_dia"] = round(float(diario["vol"].iloc[-1]), 2)
+    return saida
+
+
+# O que o modelo recebe quando a pergunta é "o que você faria hoje?": preço, as duas variações,
+# o volume e as manchetes. NADA da regra.
+CAMPOS_DA_OPINIAO = ("simbolo", "preco", "variacao_7d_pct", "variacao_30d_pct", "volume_dia")
+
+# E o que NUNCA pode entrar nesse recorte. Se a IA souber a média, a distância até ela ou o que a
+# regra decidiu, ela deixa de ser uma segunda opinião e vira um espelho da regra — e o placar do
+# modo sombra não valeria nada. Um teste cobra esta lista.
+FORA_DA_OPINIAO = ("media200", "distancia_pct", "falta_usdt", "decisao_hoje", "estado", "vela",
+                   "valor", "patrimonio", "aportado", "retorno_pct", "media_dias",
+                   "comprar_e_segurar", "maior_queda_pct", "ultima_rodada", "ordens_ate_agora",
+                   "dias_rodando")
+
+
+def para_opiniao(m):
+    """O recorte das métricas que a IA pode ver para opinar. Montado por ADIÇÃO (só os campos de
+    `CAMPOS_DA_OPINIAO` entram), nunca por remoção: campo novo em `calcular` não vaza sozinho."""
+    return {"data": m.get("data"),
+            "moeda_base": m.get("moeda_base"),
+            "moedas": [{k: moeda[k] for k in CAMPOS_DA_OPINIAO if moeda.get(k) is not None}
+                       for moeda in m.get("moedas", [])]}
+
+
 # ----------------------------------------------------------------- a conta inteira
 def calcular(modo="papel", pasta=".", leitura=None):
     """Devolve o dicionário de métricas (e a lista do que faltou calcular)."""
@@ -157,7 +205,8 @@ def calcular(modo="papel", pasta=".", leitura=None):
                 "estado": "comprado" if bolso.get("unidades", 0) > 0 else "USDT",
                 "valor": round(bolso.get("caixa", 0.0) + bolso.get("unidades", 0.0) * preco, 2),
                 "decisao_hoje": d["alvo"],
-                "vela": d["vela"]}
+                "vela": d["vela"],
+                **variacoes(diario)}
         if media:
             item["media200"] = round(media, 2)
             item["distancia_pct"] = round((d["fechamento"] / media - 1) * 100, 2)

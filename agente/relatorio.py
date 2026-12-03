@@ -3,11 +3,12 @@
 RELATÓRIO DIÁRIO — de 5 a 8 linhas em português simples, no celular.
 
 Caminho feliz: métricas calculadas em Python + manchetes limpas -> modelo local -> validação do
-formato -> conferência dos números -> ntfy.
+formato -> conferência dos números -> conferência de julgamento -> ntfy.
 
 Qualquer tropeço vira o RELATÓRIO SEM IA: só as métricas, escritas pelo `metricas.texto_curto`.
 Cai nele quando o Ollama está fora, quando o modelo não devolve JSON válido, quando o formato não
-bate com o schema ou quando sobra pouca linha depois de jogar fora as que citam número inventado.
+bate com o schema ou quando sobram menos de 5 linhas depois de jogar fora as que citam número
+inventado, as que dão ordem e as que julgam valor em vez de contar o fato.
 
 O relatório diz na última linha de onde ele veio (modelo ou "sem IA") — o leitor tem direito de
 saber se quem escreveu aquilo foi uma conta ou um palpite de modelo.
@@ -29,7 +30,11 @@ MANCHETES de hoje:
 
 Escreva de 5 a 8 linhas explicando, pra quem não entende de mercado: como a carteira está, o que
 a regra dos {media} dias está fazendo hoje e quais manchetes podem importar. Uma ideia por linha,
-sem repetir a mesma informação duas vezes."""
+sem repetir a mesma informação duas vezes.
+
+Conte só FATOS e os números das MÉTRICAS. É proibido julgar o tamanho de um número: nada de
+"pouco", "muito", "bom", "ruim", "alto", "baixo", "excelente" ou "preocupante". Em vez de "o
+retorno foi ruim", escreva "o retorno foi de -2,30%"."""
 
 
 def montar(metricas, manchetes, config=None):
@@ -64,6 +69,12 @@ def montar(metricas, manchetes, config=None):
     detalhes["descartadas"] += [{"linha": l, "motivo": m} for l, m in obedeceu]
     detalhes["suspeita_de_injecao"] = bool(obedeceu)
     detalhes["manchetes_suspeitas"] = prot.manchetes_suspeitas(usadas)
+
+    # o relatório conta FATOS: linha que julga o tamanho de um número ("pouco", "muito", "bom",
+    # "ruim") sai fora — quem decide se o número é bom ou ruim é quem está lendo
+    linhas, julgou = prot.conferir_julgamento(linhas)
+    detalhes["descartadas"] += [{"linha": l, "motivo": f"julga o valor em vez de contar o fato: "
+                                                       f"{p!r}"} for l, p in julgou]
 
     if len(linhas) < prot.MIN_LINHAS:
         detalhes["erro_modelo"] = (f"sobraram {len(linhas)} linhas depois da conferência "

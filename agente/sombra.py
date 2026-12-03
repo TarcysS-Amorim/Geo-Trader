@@ -6,6 +6,14 @@ Uma vez por dia o agente pergunta ao modelo o que ele faria em cada moeda (compr
 esperar), com confiança de 0 a 1, os motivos e quais manchetes pesaram. A resposta é validada e
 acrescentada ao fim de agente/dados/sombra.jsonl, uma linha por dia.
 
+O QUE A IA VÊ, desde a v2: preço, variação de 7 e de 30 dias, volume e as manchetes. Mais nada.
+Ela NÃO recebe a média de 200 dias, a distância até ela nem a decisão da regra — senão a opinião
+seria só um eco da regra e o placar não mediria nada (ver `metricas.para_opiniao`).
+
+As opiniões da v1 (até 2026-12-02) foram dadas com a regra junto no prompt e ficaram em
+`sombra_v1.jsonl`, que NINGUÉM lê: o `avaliar` abre só o arquivo da v2. Misturar as duas séries
+seria comparar respostas de duas perguntas diferentes.
+
 O arquivo é SÓ DE ACRÉSCIMO: aberto em modo "a", nunca reescrito. Opinião velha é registro
 histórico — se der pra editar depois, a comparação de daqui a seis meses não vale nada.
 
@@ -27,6 +35,7 @@ from agente import noticias as noti
 from agente import protecao as prot
 
 ARQUIVO = "sombra.jsonl"
+ARQUIVO_V1 = "sombra_v1.jsonl"       # histórico da v1; nunca lido (ver a docstring acima)
 
 PEDIDO = """MÉTRICAS (os únicos números que você pode usar):
 {metricas}
@@ -37,6 +46,9 @@ MANCHETES de hoje:
 Para CADA uma destas moedas — {moedas} — diga o que você faria hoje: comprar, vender ou esperar.
 Dê a confiança de 0 a 1, até três motivos curtos e, em "manchetes", os números das manchetes que
 pesaram (lista vazia se nenhuma pesou).
+
+Nos motivos, só FATOS e números das MÉTRICAS: é proibido julgar o tamanho de um número ("pouco",
+"muito", "bom", "ruim", "alto", "baixo").
 
 Esta opinião é só um registro de estudo: ela NUNCA será executada e não muda nada no bot."""
 
@@ -107,9 +119,10 @@ def rodar(modo="papel", pasta=".", leitura=None, config=None, colher_noticias=Tr
 
     bloco, usadas = prot.bloco_manchetes(manchetes)
     moedas = list(TENDENCIA["moedas"])
+    # SÓ o recorte permitido vai pro modelo: preço, variações, volume. Nada da regra.
+    m_ia = met.para_opiniao(m)
     pedido = PEDIDO.format(
-        metricas=json.dumps({k: v for k, v in m.items() if k != "faltando"},
-                            ensure_ascii=False, indent=1),
+        metricas=json.dumps(m_ia, ensure_ascii=False, indent=1),
         manchetes=bloco, moedas=", ".join(moedas))
     bruto, medidas, erro = mod.perguntar(pedido, mod.SCHEMA_SOMBRA, cfg)
     if erro:
@@ -118,7 +131,9 @@ def rodar(modo="papel", pasta=".", leitura=None, config=None, colher_noticias=Tr
     opinioes, erro = prot.validar_sombra(bruto, moedas)
     if erro:
         return {"dia": dia, "gravado": False, "motivo": f"formato recusado: {erro}"}
-    opinioes = prot.limpar_motivos(opinioes, m, usadas)
+    # a conferência de números usa o MESMO recorte que foi enviado: citar a média de 200 dias,
+    # que a IA não recebeu, derruba o motivo
+    opinioes = prot.limpar_motivos(opinioes, m_ia, usadas)
 
     # o retrato do dia, pra comparação futura não depender de baixar histórico de novo
     retrato = {}
@@ -130,7 +145,9 @@ def rodar(modo="papel", pasta=".", leitura=None, config=None, colher_noticias=Tr
                                   for i in o.get("manchetes", []) if 0 <= i < len(usadas)]
 
     linha = {"dia": dia, "quando": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()),
-             "modo": modo, "modelo": cfg["modelo"], "opinioes": opinioes,
+             "modo": modo, "modelo": cfg["modelo"], "versao": 2,
+             "metricas_enviadas": m_ia,          # exatamente o que a IA viu, pra poder auditar
+             "opinioes": opinioes,
              "mercado": retrato, "manchetes_lidas": len(usadas),
              "manchetes_suspeitas": len(prot.manchetes_suspeitas(usadas)),
              "suspeita_de_injecao": any(o.get("suspeita_de_injecao") for o in opinioes),

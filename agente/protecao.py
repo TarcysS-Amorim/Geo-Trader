@@ -11,7 +11,8 @@ Duas direções:
 
   SAÍDA (modelo -> relatório/opinião): `validar_relatorio` e `validar_sombra` conferem o formato
   contra o schema; `conferir_numeros` joga fora qualquer linha que cite um número que não está nas
-  métricas calculadas em Python.
+  métricas calculadas em Python; `conferir_julgamento` joga fora a linha que JULGA um valor
+  ("pouco", "muito", "bom", "ruim") em vez de contar o fato.
 
 Isso não "resolve" prompt injection — não existe solução completa pra isso. O que existe é não
 dar poder nenhum ao modelo: a saída dele vira texto e um registro em arquivo, nunca uma ordem.
@@ -182,6 +183,42 @@ def conferir_obediencia(linhas, manchetes):
     return aceitas, descartadas
 
 
+# ----------------------------------------------------------------- julgamento de valor
+# O relatório é pra informar, não pra opinar sobre o tamanho dos números. "o retorno foi de
+# -2,30%" é fato; "o retorno foi ruim" é julgamento — e julgamento vindo de um modelo de 4
+# bilhões de parâmetros, num texto que a pessoa vai ler antes de decidir o que fazer com o
+# próprio dinheiro, é exatamente o que este projeto não quer. A régua: só fatos e os números
+# que saíram das métricas.
+#
+# A lista mira em ADJETIVO e ADVÉRBIO de quantidade/qualidade. De propósito ela NÃO pega
+# "abaixo", "acima", "negativo" e "positivo", que descrevem posição e sinal, não valor.
+_JULGAMENTO = re.compile(
+    r"(?i)\b("
+    r"pouc[oa]s?|muit[oa]s?|bastante|bom|boa|bons|boas|ruim|ruins|[óo]tim[oa]s?|p[ée]ssim[oa]s?|"
+    r"excelentes?|melhor(es)?|pior(es)?|car[oa]s?|barat[oa]s?|fort[ea]s?|frac[oa]s?|"
+    r"alt[oa]s?|baix[oa]s?|grandes?|pequen[oa]s?|enorme|modest[oa]s?|razo[áa]ve[li]s?|"
+    r"satisfat[óo]ri[oa]s?|animador[ae]?s?|preocupantes?|assustador[ae]?s?|terr[íi]ve[li]s?|"
+    r"maravilhos[oa]s?|promissor[ae]?s?|perigos[oa]s?|arriscad[oa]s?|segur[oa]s?|saud[áa]ve[li]s?|"
+    r"lucrativ[oa]s?|vantajos[oa]s?|interessantes?|expressiv[oa]s?|consider[áa]ve[li]s?|"
+    r"significativ[oa]s?|exagerad[oa]s?|demais|[óo]bvi[oa]s?"
+    r")\b")
+
+
+def conferir_julgamento(linhas):
+    """Tira as linhas que julgam um valor em vez de contar o fato.
+
+    Devolve (aceitas, [(linha, palavra que derrubou)]).
+    """
+    aceitas, descartadas = [], []
+    for linha in linhas:
+        achado = _JULGAMENTO.search(linha)
+        if achado:
+            descartadas.append((linha, achado.group(0)))
+        else:
+            aceitas.append(linha)
+    return aceitas, descartadas
+
+
 # ----------------------------------------------------------------- conferência dos números
 _NUMERO = re.compile(r"-?\d[\d.,]*")
 
@@ -257,14 +294,15 @@ def conferir_numeros(linhas, metricas):
 
 
 def limpar_motivos(opinioes, metricas, manchetes=None):
-    """Mesma régua nos motivos da opinião sombra: motivo com número inventado, com cara de ordem
-    ou repetindo o canário de uma manchete suspeita é cortado fora."""
+    """Mesma régua nos motivos da opinião: motivo com número inventado, com cara de ordem, que
+    julga valor ou que repete o canário de uma manchete suspeita é cortado fora."""
     saida = []
     for o in opinioes:
         bons, ruins = conferir_numeros(o.get("motivos") or [], metricas)
         bons, ruins2 = conferir_obediencia(bons, manchetes or [])
+        bons, ruins3 = conferir_julgamento(bons)
         novo = dict(o, motivos=bons)
-        descartados = [m for m, _ in ruins] + [m for m, _ in ruins2]
+        descartados = [m for m, _ in ruins] + [m for m, _ in ruins2] + [m for m, _ in ruins3]
         if descartados:
             novo["motivos_descartados"] = descartados
             novo["suspeita_de_injecao"] = bool(ruins2)
