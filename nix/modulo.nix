@@ -239,7 +239,7 @@ in
         type = types.str;
         default = "http://127.0.0.1:${toString cfg.ia.consultaPorta}/consulta";
         defaultText = lib.literalExpression ''"http://127.0.0.1:''${consultaPorta}/consulta"'';
-        example = "http://10.0.0.7:8766/consulta";
+        example = "http://maquina-do-cerebro:8766/consulta";
         description = ''
           Onde o BOT vai perguntar. Na mesma máquina, o padrão serve. Com o bot numa máquina e o
           cérebro em outra, aponte pro endereço da máquina do cérebro.

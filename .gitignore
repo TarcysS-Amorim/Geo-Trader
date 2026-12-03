@@ -5,10 +5,10 @@
 *.key
 
 # ---- estado e registros do bot (são da máquina, não do projeto) ----
-estado_*.json
-estado_*.json.tmp
-log_*.txt
-operacoes_*.csv
+# os padrões são largos de propósito: qualquer extensão, em qualquer pasta
+estado_*
+log_*
+operacoes_*
 treino_*.txt
 PARAR*
 
@@ -35,8 +35,13 @@ pesquisa/heimdall/vistos.json
 pesquisa/heimdall/historico.txt
 pesquisa/heimdall/*.log
 
-# ---- agente de IA: manchetes do dia, lista de vistas e as opiniões sombra ----
+# ---- agente de IA: manchetes do dia, lista de vistas e o histórico das consultas ----
 agente/dados/
+# e, caso alguém aponte AGENTE_DADOS pra outro lugar, os arquivos em si:
+consultas.jsonl
+sombra*.jsonl
+manchetes_*.json
+vistas.json
 
 # ---- anotações de migração: têm o meu usuário e os meus caminhos ----
 MIGRAR.md

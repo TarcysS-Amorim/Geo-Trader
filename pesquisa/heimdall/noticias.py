@@ -7,7 +7,7 @@ grava um .txt (uma linha JSON por notícia + um resumo) e envia pro bot por SSH 
   python3 noticias.py --teste    -> roda sem enviar e mostra o arquivo gerado
 
 Variáveis de ambiente:
-  HD_DESTINO   destino do rsync, ex.: bot@192.168.0.20:   (vazio = só grava em saida/)
+  HD_DESTINO   destino do rsync, ex.: bot@maquina-do-bot:  (vazio = só grava em saida/)
   HD_CHAVE     chave SSH só pra isso, ex.: ~/.ssh/heimdall_bot
   OLLAMA_URL   padrão http://localhost:11434
   OLLAMA_MODELO padrão qwen2.5:3b (leve o suficiente pro i5-3470S)
