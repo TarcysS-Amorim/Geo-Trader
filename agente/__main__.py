@@ -4,6 +4,7 @@ A porta de entrada do agente:  python -m agente <comando>
 
   relatorio    métricas + manchetes -> 5 a 8 linhas em português -> ntfy
   sombra       a opinião do dia por moeda -> agente/dados/sombra.jsonl (nunca executada)
+  consulta     sobe o serviço do cérebro em 127.0.0.1 (POST /consulta), pro bot perguntar
   avaliar      compara as opiniões antigas com o preço e com a regra
   metricas     só as métricas, em JSON (sem IA, sem rede além da Binance pública)
   noticias     só as manchetes de hoje (sem IA)
@@ -13,6 +14,10 @@ Opções comuns:
   --sem-envio              não manda nada pro ntfy (só mostra na tela)
   --sem-noticias           não vai nos RSS (útil pra testar offline)
   --json                   imprime o resultado inteiro em JSON
+
+Só do `consulta`:
+  --porta N                em que porta escutar (padrão: 8766)
+  --dados PASTA            onde gravar as manchetes do dia (padrão: agente/dados)
 
 Este programa é um ANALISTA: ele lê, escreve e registra. Não existe aqui nenhum caminho que
 mande ordem — nem com erro, nem com manchete maliciosa, nem se o modelo pedir.
@@ -25,14 +30,21 @@ import sys
 def main(argv=None):
     p = argparse.ArgumentParser(prog="python -m agente", add_help=True,
                                 description="agente analista do Geo-Trader (nunca opera)")
-    p.add_argument("comando", choices=["relatorio", "sombra", "avaliar", "metricas", "noticias"])
+    p.add_argument("comando", choices=["relatorio", "sombra", "consulta", "avaliar",
+                                       "metricas", "noticias"])
     p.add_argument("--modo", default="papel", choices=["papel", "demo", "real"])
     p.add_argument("--pasta", default=".", help="onde estão o estado e o log do bot")
     p.add_argument("--sem-envio", action="store_true")
     p.add_argument("--sem-noticias", action="store_true")
     p.add_argument("--forcar", action="store_true", help="sombra: grava de novo mesmo já tendo hoje")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--porta", type=int, default=None, help="consulta: porta do serviço")
+    p.add_argument("--dados", default=None, help="consulta: pasta das manchetes do dia")
     a = p.parse_args(argv)
+
+    if a.comando == "consulta":
+        from agente import servidor
+        return servidor.main(a.porta, a.dados)
 
     if a.comando == "metricas":
         from agente import metricas as met

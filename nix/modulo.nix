@@ -82,9 +82,33 @@ in
       default = null;
       example = "/home/fulano/.config/tendencia-bot/ambiente";
       description = ''
-        Arquivo com as variáveis de ambiente (chaves da Binance, NTFY_TOPICO...), no formato
-        `CHAVE=valor`. Só o bot recebe; o painel nunca. Se o arquivo não existir, o serviço roda
-        mesmo assim — é o que permite o modo papel sem chave nenhuma.
+        Arquivo com as variáveis de ambiente do BOT (chaves da Binance, BOT_CONFIRMO_RISCO...),
+        no formato `CHAVE=valor`. Só o bot recebe: o painel, o agente e o serviço de consulta
+        nunca. Se o arquivo não existir, o serviço roda mesmo assim — é o que permite o modo
+        papel sem chave nenhuma.
+
+        O tópico do ntfy NÃO mora mais aqui: ele tem arquivo próprio (`arquivoAvisos`).
+      '';
+    };
+
+    arquivoAvisos = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "/home/fulano/.config/tendencia-bot/avisos";
+      description = ''
+        Arquivo com o tópico do ntfy, e SÓ com ele:
+
+        ```
+        NTFY_TOPICO=algo-comprido-e-inventado
+        NTFY_URL=https://ntfy.sh
+        ```
+
+        Existe pra o agente poder mandar o relatório pro celular sem receber as chaves da
+        Binance junto. Antes o agente carregava o `arquivoAmbiente` inteiro só por causa do
+        `NTFY_TOPICO`; agora ele carrega este, que não tem segredo de exchange nenhum.
+
+        Sem este arquivo o agente roda igual e o relatório simplesmente não vai pro celular.
+        O bot (que avisa compra e venda) recebe os dois arquivos.
       '';
     };
 
@@ -176,7 +200,8 @@ in
         ExecStart = "${cfg.pacote}/bin/tendencia-bot ${cfg.modo}";
         TimeoutStartSec = 600;
         # o "-" na frente diz ao systemd pra não falhar se o arquivo não existir
-        EnvironmentFile = lib.mkIf (cfg.arquivoAmbiente != null) "-${cfg.arquivoAmbiente}";
+        EnvironmentFile = map (a: "-${a}")
+          (lib.filter (a: a != null) [ cfg.arquivoAmbiente cfg.arquivoAvisos ]);
         NoNewPrivileges = true;
         PrivateTmp = true;
         ProtectSystem = "strict";
@@ -224,9 +249,9 @@ in
           "${cfg.pacote}/bin/tendencia-agente relatorio --modo ${cfg.modo}"
           "-${cfg.pacote}/bin/tendencia-agente sombra --modo ${cfg.modo}"
         ];
-        # o agente recebe o arquivo de ambiente só por causa do NTFY_TOPICO (é por ele que o
-        # relatório chega no celular). Ele não lê nem usa as variáveis da Binance.
-        EnvironmentFile = lib.mkIf (cfg.arquivoAmbiente != null) "-${cfg.arquivoAmbiente}";
+        # o agente recebe SÓ o arquivo do ntfy (é por ele que o relatório chega no celular).
+        # As chaves da Binance ficam no arquivoAmbiente, que nunca chega aqui.
+        EnvironmentFile = lib.mkIf (cfg.arquivoAvisos != null) "-${cfg.arquivoAvisos}";
         TimeoutStartSec = cfg.agente.timeoutSegundos * 3;
         NoNewPrivileges = true;
         PrivateTmp = true;

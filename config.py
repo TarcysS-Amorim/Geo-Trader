@@ -74,3 +74,13 @@ AGENTE = {
     "max_manchetes": 40,
     "pasta_dados": os.getenv("AGENTE_DADOS", "agente/dados"),
 }
+
+# SERVIÇO DE CONSULTA (agente/servidor.py) — o "cérebro" que o bot pergunta antes de decidir.
+# Ele escuta SÓ em 127.0.0.1 (isso está travado no código, não é opção) e responde a um único
+# endpoint, POST /consulta. Não carrega o arquivo de ambiente, não vê chave nenhuma e não manda
+# notificação: a única coisa que ele devolve é um JSON com acao, confianca, motivos e
+# manchetes_usadas.
+#  porta ..... onde o serviço escuta (a 8765 é do painel e a 11434 é do Ollama)
+CONSULTA = {
+    "porta": int(os.getenv("CONSULTA_PORTA", "8766")),
+}

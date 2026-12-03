@@ -78,6 +78,30 @@ def validar_relatorio(d):
 ACOES = ("comprar", "vender", "esperar")
 
 
+def validar_opiniao(o, moeda):
+    """UMA opinião sobre UMA moeda: ação conhecida, confiança de 0 a 1, motivos curtos.
+
+    Devolve (opinião limpa, erro). É a mesma peneira da sombra e da consulta — as duas pontas
+    têm que recusar as mesmas respostas, senão a que for mais frouxa vira a porta de entrada.
+    """
+    if not isinstance(o, dict):
+        return None, "opinião que não é objeto"
+    acao = str(o.get("acao", "")).lower().strip()
+    if acao not in ACOES:
+        return None, f"ação desconhecida para {moeda}: {acao!r}"
+    try:
+        conf = float(o.get("confianca"))
+    except (TypeError, ValueError):
+        return None, f"confiança inválida para {moeda}"
+    if not 0.0 <= conf <= 1.0:
+        return None, f"confiança fora de 0..1 para {moeda}"
+    motivos = [re.sub(r"\s+", " ", str(x)).strip()[:300]
+               for x in (o.get("motivos") or []) if str(x).strip()][:4]
+    indices = [int(i) for i in (o.get("manchetes") or []) if isinstance(i, int)][:6]
+    return {"moeda": moeda, "acao": acao, "confianca": round(conf, 2),
+            "motivos": motivos, "manchetes": indices}, None
+
+
 def validar_sombra(d, moedas):
     """Devolve (opiniões, erro). Uma opinião por moeda, ação conhecida, confiança de 0 a 1."""
     if not isinstance(d, dict) or not isinstance(d.get("opinioes"), list):
@@ -90,20 +114,10 @@ def validar_sombra(d, moedas):
         achada = next((s for s in moedas if s.upper() == moeda or s.split("/")[0] == moeda), None)
         if achada is None:
             continue                                  # moeda que o modelo inventou: ignorada
-        acao = str(o.get("acao", "")).lower().strip()
-        if acao not in ACOES:
-            return None, f"ação desconhecida para {achada}: {acao!r}"
-        try:
-            conf = float(o.get("confianca"))
-        except (TypeError, ValueError):
-            return None, f"confiança inválida para {achada}"
-        if not 0.0 <= conf <= 1.0:
-            return None, f"confiança fora de 0..1 para {achada}"
-        motivos = [re.sub(r"\s+", " ", str(x)).strip()[:300]
-                   for x in (o.get("motivos") or []) if str(x).strip()][:4]
-        indices = [int(i) for i in (o.get("manchetes") or []) if isinstance(i, int)][:6]
-        por_moeda[achada] = {"moeda": achada, "acao": acao, "confianca": round(conf, 2),
-                             "motivos": motivos, "manchetes": indices}
+        limpa, erro = validar_opiniao(o, achada)
+        if erro:
+            return None, erro
+        por_moeda[achada] = limpa
     faltam = [s for s in moedas if s not in por_moeda]
     if faltam:
         return None, "faltou opinião para: " + ", ".join(faltam)

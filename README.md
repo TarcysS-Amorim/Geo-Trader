@@ -304,9 +304,11 @@ journalctl -u tendencia-bot -n 30 --no-pager
    `BOT_CONFIRMO_RISCO="EU ASSUMO O RISCO"` e **recusa chave de API com permissão de saque**.
    Comece com pouco.
 
-### O arquivo de ambiente
+### Os dois arquivos de ambiente
 
-Fora do repositório, com `chmod 600`:
+São **dois**, de propósito, os dois fora do repositório e com `chmod 600`.
+
+**1. o do bot** (`arquivoAmbiente`) — as chaves. Só o bot recebe este:
 
 ```
 # Binance, modo demo
@@ -321,11 +323,21 @@ BINANCE_SECRET=...
 BINANCE_PEM=/home/fulano/.chaves/binance_bot.pem
 
 BOT_CONFIRMO_RISCO=EU ASSUMO O RISCO
+```
 
-# avisos no celular (sem isto, ficam desligados)
+**2. o dos avisos** (`arquivoAvisos`) — o tópico do ntfy, e **só** ele:
+
+```
 NTFY_TOPICO=algo-comprido-e-inventado
 NTFY_URL=https://ntfy.sh
 ```
+
+Por que separado: o agente precisa do tópico pra mandar o relatório pro celular, e **só** do
+tópico. Enquanto o tópico morava no mesmo arquivo das chaves, o serviço do agente recebia as
+chaves da Binance junto, sem ter o que fazer com elas. Agora o bot recebe os dois arquivos, o
+agente recebe só o segundo e o serviço de consulta não recebe nenhum.
+
+Sem o arquivo de avisos nada quebra: o relatório simplesmente não vai pro celular.
 
 Gerar o par Ed25519 e pegar a chave pública pra colar na Binance:
 
