@@ -52,12 +52,17 @@ class Consulta(BaseHTTPRequestHandler):
 
     def responder(self, codigo, corpo):
         dados = json.dumps(corpo, ensure_ascii=False, default=str).encode("utf-8")
-        self.send_response(codigo)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(dados)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(dados)
+        try:
+            self.send_response(codigo)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(dados)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(dados)
+        except (BrokenPipeError, ConnectionResetError):
+            # o bot desistiu de esperar (timeout) e fechou a conexão: normal numa máquina lenta,
+            # e não é motivo pra encher o journal de traceback
+            print(f"{self.address_string()} desistiu antes da resposta", flush=True)
 
     def _caminho(self):
         return self.path.split("?")[0].rstrip("/") or "/"

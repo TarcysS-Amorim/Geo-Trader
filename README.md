@@ -107,6 +107,16 @@ ligado.
             │                      ▲
             │                      └──────────  pesquisa/longo_prazo.py (o backtest)
             │                                   os dois chamam a MESMA função
+            │
+            │     a regra já decidiu. SÓ ENTÃO o bot pergunta à IA:
+            ├──►  consulta_ia.py ──► POST /consulta ──► tendencia-consulta (o cérebro)
+            │           │                                     │
+            │           │                                     ├─► manchetes dos RSS
+            │           │                                     └─► Ollama em 127.0.0.1
+            │           │                                           │
+            │           │     ◄── acao / confianca / motivos ◄───────┘
+            │           └──►  agente/dados/consultas.jsonl   (a conversa inteira, só acréscimo)
+            │
             ├──►  ccxt ──► Binance              (velas públicas; ordens só em demo/real)
             ├──►  estado_tendencia_<modo>.json   (os bolsos; troca atômica, nunca pela metade)
             ├──►  log_tendencia_<modo>.txt       (uma linha por decisão)
@@ -119,15 +129,14 @@ ligado.
   timer do systemd (21:30 local, vinte minutos depois da rodada do bot)
             │
             ▼
-   python -m agente  ──► métricas em Python (sem IA) + manchetes dos RSS
+   python -m agente relatorio  ──► métricas em Python (sem IA) + manchetes dos RSS
             │                      │
             │                      ▼
             │              Ollama em 127.0.0.1 (modelo local)
             │                      │
             │                      ▼
-            │              peneira do protecao.py (schema, números, ordem, canário)
-            ├──►  avisos.py ──► ntfy ──► relatório de 5 a 8 linhas no celular
-            └──►  agente/dados/sombra.jsonl  (opinião do dia; NUNCA executada)
+            │              peneira do protecao.py (schema, números, ordem, canário, julgamento)
+            └──►  avisos.py ──► ntfy ──► relatório de 5 a 8 linhas no celular
 ```
 
 | arquivo | pra quê |
@@ -137,8 +146,10 @@ ligado.
 | `config.py` | os ajustes: moedas, fatias, capital por modo, aporte, avisos |
 | `avisos.py` | notificação no celular pelo ntfy (só `urllib`) |
 | `painel.py` | painel web local, somente leitura |
-| `agente/` | o agente de IA **analista**: relatório diário, opinião sombra e avaliação |
-| `testes/` | unittest offline: idempotência, equivalência, sem futuro, avisos e agente |
+| `fatos.py` | a lista branca do que a IA pode receber (módulo puro, usado pelas duas pontas) |
+| `consulta_ia.py` | a ponta do **bot**: pergunta, valida de novo, aplica o nível e registra |
+| `agente/` | o agente de IA **analista**: relatório diário, serviço de consulta e o placar |
+| `testes/` | unittest offline: idempotência, equivalência, sem futuro, avisos, agente e IA |
 | `flake.nix`, `nix/` | pacote, devShell e o módulo NixOS `services.tendencia-bot` |
 | `pesquisa/` | as cinco estratégias reprovadas e as quatro baterias de backtest |
 
@@ -152,7 +163,9 @@ teste de equivalência confere isso toda vez que roda.
 nix-shell --run "python -m unittest discover -s testes -t ."
 ```
 
-15 testes, **sem rede nenhuma**, com dados fixos, em uns 9 segundos:
+Uma centena de testes, **sem rede nenhuma**: o Ollama, o ntfy e o serviço de consulta são
+servidores falsos em `127.0.0.1`, cada um numa porta sorteada, e nenhum teste encosta nas portas
+de produção nem nos arquivos de dados de verdade.
 
 1. **idempotência** — a 2ª e a 3ª execução do mesmo dia geram zero ordens, o arquivo de estado não
    muda e o aporte de segunda não entra duas vezes;
@@ -163,7 +176,21 @@ nix-shell --run "python -m unittest discover -s testes -t ."
    fora (a decisão de hoje só usa o fechamento de ontem pra trás);
 4. **avisos** — com um servidor de ntfy falso em `127.0.0.1`, compra, venda e erro chegam; com o
    servidor desligado, as ordens, a carteira e o arquivo de estado saem **idênticos** aos da rodada
-   em que o aviso funcionou.
+   em que o aviso funcionou;
+5. **o agente não tem poder** — o `ast` lê cada arquivo de `agente/` e reprova se algum importar
+   `Mercado`, `credenciais`, `ler_pem`, `executar_compra`/`executar_venda` ou tocar em
+   `create_order`/`apiKey`/`BINANCE_*`;
+6. **a peneira do modelo** — resposta boa vira relatório; JSON quebrado, injeção obedecida, número
+   inventado e julgamento de valor não viram;
+7. **a IA não muda a decisão** — num replay de 400 dias com o serviço respondendo *sempre*
+   "esperar" com confiança 1.0 (a resposta que mais tentaria interferir), as carteiras dos níveis
+   `desligado` e `sombra` saem **idênticas**, dia por dia;
+8. **o bot nunca manda a decisão da regra** — a palavra "comprar"/"vender"/"nada" é procurada no
+   corpo de cada consulta enviada, nos três casos;
+9. **o freio nunca cria ordem** — varredura de nível × decisão da regra × opinião da IA ×
+   confiança: venda e "nada" nunca mudam, e a única alteração possível é comprar → nada;
+10. **tudo dando errado** — serviço fora do ar, timeout, JSON quebrado, HTTP 502 e ação inventada
+    caem todos na regra, com o motivo gravado.
 
 Os dados são os 900 dias de BTC e ETH congelados em `testes/dados_fixos/`, versionados de
 propósito: o teste dá o mesmo resultado hoje e daqui a um ano.
@@ -198,10 +225,21 @@ do tópico do ntfy lê os seus avisos. Falhar um aviso nunca derruba o bot nem m
 envio está dentro de um `try/except` com 10 segundos de timeout, e sai **depois** de a ordem já
 estar executada e registrada.
 
-**O que nunca entra no git:** `.env`, `*.pem`, `*.key`, estado, logs, csv de ordens e caches de
-dados — tudo no `.gitignore`. O histórico inteiro foi varrido com `gitleaks`: nenhum segredo. O
-serviço roda com `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=strict` e só escreve na pasta de
-trabalho.
+**O cérebro não tem nada pra vazar.** O serviço de consulta escuta só em `127.0.0.1` (travado no
+`agente/servidor.py`), não recebe arquivo de ambiente nenhum — nem as chaves, nem o tópico do
+ntfy —, e a única pasta em que ele pode escrever é a das manchetes do dia. O que trafega na
+conversa é símbolo, preço, duas variações e volume: nenhum saldo, nenhum patrimônio, nenhuma
+decisão. É por isso que ele pode morar numa máquina diferente da que guarda as chaves.
+
+**A IA não tem como mandar ordem.** No nível `sombra` a resposta dela é só gravada. No nível
+`freio` — que o módulo ainda recusa — a única coisa que ela consegue fazer é **impedir uma
+compra**: nunca criar uma, nunca criar uma venda, nunca impedir uma venda. Um teste varre todas
+as combinações de nível, decisão da regra, opinião e confiança e cobra exatamente isso.
+
+**O que nunca entra no git:** `.env`, `*.pem`, `*.key`, estado, logs, csv de ordens, o
+`agente/dados/` inteiro e caches — tudo no `.gitignore`. O histórico inteiro foi varrido com
+`gitleaks`: nenhum segredo. Os serviços rodam com `NoNewPrivileges`, `PrivateTmp`,
+`ProtectSystem=strict` e cada um só escreve no que precisa.
 
 **O agente de IA não tem poder.** O analista de IA lê o estado do bot e escreve texto — só isso.
 Nenhum módulo de `agente/` importa `Mercado`, `executar_compra`, `executar_venda`, `credenciais`
@@ -277,21 +315,128 @@ in {
     diretorio = "/home/fulano/cripto_bot";          # onde ficam estado, log e csv
     modo = "papel";                                 # papel | demo | real
     horario = "*-*-* 00:10:00 UTC";                 # logo depois de a vela diária fechar
-    arquivoAmbiente = "/home/fulano/.config/tendencia-bot/ambiente";
+    arquivoAmbiente = "/home/fulano/.config/tendencia-bot/ambiente";   # só o bot recebe
+    arquivoAvisos = "/home/fulano/.config/tendencia-bot/avisos";       # só o tópico do ntfy
     painel.enable = true;                           # painel em http://127.0.0.1:8765
+    agente.enable = true;                           # relatório diário + serviço de consulta
+    # ia.nivel = "sombra";                          # o padrão quando o agente está ligado
   };
 }
 ```
 
-O módulo não tem usuário nem caminho `/home` escrito dentro dele: tudo vem das opções. O serviço do
-bot é **oneshot** — o timer acorda ele uma vez por dia, ele decide, executa e sai; com
-`Persistent = true`, se o PC estiver desligado na hora, ele roda assim que ligar.
+O módulo não tem usuário nem caminho `/home` escrito dentro dele: tudo vem das opções. Com
+`agente.enable`, ele sobe **quatro** unidades:
+
+| unidade | tipo | recebe segredo? |
+|---|---|---|
+| `tendencia-bot` | oneshot no timer (00:10 UTC) | sim: `arquivoAmbiente` + `arquivoAvisos` |
+| `tendencia-consulta` | sempre de pé, `Restart=always` | **não** |
+| `tendencia-agente` | oneshot no timer (21:30) | só `arquivoAvisos` |
+| `painel-bot` | sempre de pé | **não** |
+
+O serviço do bot é **oneshot** — o timer acorda ele uma vez por dia, ele decide, executa e sai;
+com `Persistent = true`, se o PC estiver desligado na hora, ele roda assim que ligar. Com a IA
+ligada, o `TimeoutStartSec` dele passa a ser `2 × consultaTimeoutSegundos + 300`, porque a rodada
+espera uma consulta **por moeda**.
+
+O Ollama **não** é ligado por este módulo, de propósito: quem manda nele é você, com
+`services.ollama` (e ele tem que escutar só em `127.0.0.1`).
 
 ```fish
 sudo nixos-rebuild switch
-systemctl list-timers tendencia-bot.timer
+systemctl list-timers tendencia-bot.timer tendencia-agente.timer
+systemctl status tendencia-consulta --no-pager
+curl -s http://127.0.0.1:8766/saude
 journalctl -u tendencia-bot -n 30 --no-pager
 ```
+
+### Em duas máquinas: o bot numa, o cérebro na outra
+
+O cérebro é quem precisa de CPU e de memória (um modelo local, minutos por resposta); o bot
+precisa de quase nada e é quem guarda as chaves. Separar as duas coisas é mais seguro e costuma
+ser mais prático — a máquina lenta pensa, a máquina das chaves decide.
+
+**Na máquina do cérebro** (sem chave nenhuma, sem `arquivoAmbiente`):
+
+```nix
+  services.tendencia-bot = {
+    enable = true;
+    user = "fulano";
+    diretorio = "/home/fulano/cripto_bot";
+    rodarBot = false;                 # esta máquina NÃO opera: nada de bot nem de timer
+    agente.enable = true;             # sobe o tendencia-consulta e o relatório diário
+    agente.timeoutSegundos = 1800;    # máquina velha e sem GPU: seja generoso
+    ia.nivel = "desligado";           # ninguém aqui pergunta
+    ia.consultaPorta = 8766;
+  };
+  services.ollama = {
+    enable = true;
+    host = "127.0.0.1";               # NUNCA 0.0.0.0
+    openFirewall = false;
+    loadModels = [ "qwen3.5:4b" ];
+  };
+```
+
+O serviço de consulta escuta **só em `127.0.0.1`** — isso está travado no código. Pra a outra
+máquina alcançar, são dois caminhos, nesta ordem de preferência:
+
+1. **túnel SSH** (nada aberto na rede). Na máquina do bot, um serviço de túnel:
+
+   ```nix
+     systemd.services.tunel-cerebro = {
+       wantedBy = [ "multi-user.target" ];
+       after = [ "network-online.target" ];
+       serviceConfig = {
+         User = "fulano";
+         ExecStart = "${pkgs.openssh}/bin/ssh -N -o ExitOnForwardFailure=yes "
+           + "-o ServerAliveInterval=30 -L 8766:127.0.0.1:8766 fulano@maquina-do-cerebro";
+         Restart = "always";
+         RestartSec = 15;
+       };
+     };
+   ```
+
+2. **VPN ou rede local, com firewall fechado.** Nesse caso o serviço precisa ouvir no endereço da
+   VPN — o que exige mexer no `ENDERECO` do `agente/servidor.py`, de propósito — e o firewall da
+   máquina do cérebro libera **só** o IP do bot, **só** naquela porta:
+
+   ```nix
+     networking.firewall.extraInputRules = ''
+       ip saddr <IP-DA-MAQUINA-DO-BOT> tcp dport 8766 accept
+     '';
+     # e nada de networking.firewall.allowedTCPPorts = [ 8766 ]: isso abriria pra todo mundo
+   ```
+
+**Na máquina do bot** (é ela que tem as chaves):
+
+```nix
+  services.tendencia-bot = {
+    enable = true;
+    user = "fulano";
+    diretorio = "/home/fulano/cripto_bot";
+    modo = "papel";
+    arquivoAmbiente = "/home/fulano/.config/tendencia-bot/ambiente";
+    arquivoAvisos = "/home/fulano/.config/tendencia-bot/avisos";
+    painel.enable = true;
+    agente.enable = false;                              # o cérebro está na outra máquina
+    ia.nivel = "sombra";
+    ia.consultaUrl = "http://127.0.0.1:8766/consulta";  # a ponta local do túnel
+    ia.consultaTimeoutSegundos = 1800;                  # a resposta vem de longe e devagar
+  };
+```
+
+Com `agente.enable = false` o módulo não sobe o `tendencia-consulta` ali e emite um **aviso** no
+rebuild, lembrando de conferir o `ia.consultaUrl` — o mesmo descuido (nível ligado, ninguém
+escutando) também acontece por esquecimento. O `consultas.jsonl` fica na máquina do **bot**, que
+é quem faz a pergunta: rode o `python -m agente avaliar` lá.
+
+Três coisas que continuam valendo, com ou sem duas máquinas:
+
+- a máquina do cérebro **nunca** recebe chave de API, `.pem` nem `BOT_CONFIRMO_RISCO`;
+- o que trafega na conversa é só símbolo, preço, duas variações e volume — nenhum saldo, nenhum
+  patrimônio, nenhuma decisão;
+- se o túnel cair, o bot segue a regra e registra o motivo. Nada trava esperando o cérebro além
+  do `consultaTimeoutSegundos`.
 
 ### A ordem certa: papel → demo → real
 
@@ -356,20 +501,115 @@ que o *secret* tem `PRIVATE KEY` e é curto, e assina com `eddsa`), usando a bib
 
 ---
 
+## Cérebro e braços
+
+A regra dos 200 dias é o **chefe**. A IA é um **conselheiro** que fala depois dela e, por
+enquanto, não é ouvido. Essa frase é a arquitetura inteira; o resto é como ela vira código.
+
+### A conversa
+
+Quem começa é **sempre o bot**, e ele começa depois de já ter decidido:
+
+1. a regra olha a última vela diária fechada e decide sozinha: comprar, vender ou nada;
+2. o bot manda pro serviço de consulta **só** o que está no `fatos.py` — símbolo, preço,
+   variação de 7 e de 30 dias e volume. Não vai a média de 200 dias, não vai a distância até
+   ela e **não vai a decisão da regra**. O serviço **recusa** o pedido inteiro, com HTTP 400, se
+   aparecer qualquer campo fora dessa lista;
+3. o cérebro junta as manchetes do dia (ele mesmo lê os RSS), pergunta ao modelo local e devolve
+   sempre o mesmo formato:
+
+   ```json
+   {"acao": "esperar", "confianca": 0.65,
+    "motivos": ["variacao_7d_pct: -2.31"], "manchetes_usadas": [22, 26]}
+   ```
+
+4. o bot **valida de novo**, do lado dele, com código que nem importa o pacote `agente`. Quem
+   tem as chaves não aceita nada só porque veio por um socket;
+5. a conversa inteira vira uma linha em `agente/dados/consultas.jsonl` — data, moeda, métricas
+   enviadas, resposta, decisão da regra, nível e decisão final. Só de acréscimo.
+
+**Por que a IA não pode saber o que a regra decidiu?** Porque uma opinião dada depois de ver a
+resposta não é uma segunda opinião, é um eco. Se daqui a seis meses o placar disser "a IA
+concordou com a regra em 95% dos dias", esse número tem que significar alguma coisa.
+
+**E se o cérebro estiver fora do ar?** O bot segue a regra e escreve o motivo no log e no
+`consultas.jsonl`. O mesmo vale pra timeout, JSON quebrado, HTTP 502 e resposta com ação
+inventada. A IA é um conselho; sem o conselho, o chefe decide igual.
+
+### Os três níveis (`services.tendencia-bot.ia.nivel`)
+
+| nível | o bot pergunta? | o que a resposta muda |
+|---|---|---|
+| `desligado` | não | nada. O bot é byte a byte o de antes da IA existir |
+| `sombra` | sim | **nada.** Grava e ignora — é o padrão quando o agente está ligado |
+| `freio` | sim | só uma coisa: um `comprar` da regra vira `nada` |
+
+O **freio** é a única interferência que existe no código, e ela é de mão única:
+
+| a regra manda | a IA diz | o que acontece |
+|---|---|---|
+| comprar | `esperar` com confiança **acima** do limite | a compra não é feita |
+| comprar | qualquer outra coisa | compra normal |
+| vender | qualquer coisa | **vende, sempre** |
+| nada | qualquer coisa | **nada, sempre** |
+
+Ele nunca cria uma compra, nunca cria uma venda e nunca impede uma venda. As travas fixas do bot
+(`PARAR_TENDENCIA`, ordem mínima, saldo livre) valem **depois** disso, em qualquer nível. No fim
+da função tem uma trava burra de propósito: qualquer resultado que não seja "a ação da regra" ou
+"o freio segurando uma compra" é descartado e a regra volta a valer.
+
+O freio está **escrito, testado e desligado**. O módulo NixOS tem uma `assertion` que recusa o
+nível `freio` e manda ler o critério — ligar exige editar o módulo, de propósito.
+
+### O critério pra ligar o freio
+
+Escrito **antes** de existir o primeiro dia de dados, em
+[`pesquisa/agente/CRITERIO.md`](pesquisa/agente/CRITERIO.md). São quatro condições, todas ao
+mesmo tempo:
+
+1. **180 dias** entre a primeira e a última consulta limpa (o serviço respondeu e a resposta
+   passou nas duas validações);
+2. **150 dias com consulta limpa** — a condição 1 sozinha seria contornável com duas consultas
+   separadas por seis meses;
+3. **5 casos de freio** — dias em que o freio teria agido;
+4. a simulação **regra + freio** não pode terminar **pior** que a **regra pura**, nos mesmos dias
+   e nos mesmos preços.
+
+A condição 4 não pede que o freio seja melhor. Pede que não tenha sido pior — barra baixa de
+propósito, e ainda assim a mais difícil das quatro. A taxa de acerto da IA ficou **fora** do
+critério: com amostra pequena ela é a maneira mais fácil de se enganar, e convida a mexer no
+número até o resultado passar.
+
+```fish
+nix-shell --run "python -m agente avaliar"
+```
+
+termina dizendo **"CRITÉRIO ATINGIDO"** ou **"AINDA NÃO"**, com `[x]`/`[ ]` em cada condição e a
+lista do que falta.
+
+---
+
 ## Agente de IA (pasta `agente/`) — analista, nunca operador
 
-Depois que o bot decide e executa, um segundo programa acorda, olha o mesmo estado **sem poder
-mexer nele** e escreve um relatório de 5 a 8 linhas no celular. Ele também registra uma opinião
-em **modo sombra** — o que ele faria se fosse ele a decidir — que fica guardada e **nunca é
-executada**. Daqui a alguns meses dá pra comparar as duas coisas: o que o modelo achou e o que a
-regra fez.
+O agente tem duas pontas. Uma acorda às 21:30, olha o estado do bot **sem poder mexer nele** e
+escreve um relatório de 5 a 8 linhas no celular. A outra é o **serviço de consulta**: um servidor
+em `127.0.0.1` que fica de pé esperando o bot perguntar (ver "Cérebro e braços", acima).
 
 ```fish
 nix-shell --run "python -m agente relatorio"    # métricas + manchetes -> texto -> ntfy
-nix-shell --run "python -m agente sombra"       # opinião do dia -> agente/dados/sombra.jsonl
-nix-shell --run "python -m agente avaliar"      # compara as opiniões antigas com o preço
+nix-shell --run "python -m agente consulta"     # sobe o cérebro em 127.0.0.1:8766
+nix-shell --run "python -m agente avaliar"      # o placar das consultas + o critério do freio
 nix-shell --run "python -m agente metricas"     # só as contas, sem IA
 nix-shell --run "python -m agente noticias"     # só as manchetes de hoje
+```
+
+Perguntar na mão, com o serviço de pé (a porta 8766 é a do serviço de verdade; pra testar sem
+atrapalhar, suba o seu com `--porta 8799`):
+
+```fish
+curl -s -X POST http://127.0.0.1:8766/consulta \
+  -H 'Content-Type: application/json' \
+  -d '{"moeda":"BTC/USDT","preco":60049.76,"variacao_7d_pct":-2.31,"variacao_30d_pct":-8.14,"volume_dia":18342.57}'
 ```
 
 ### O que ele NÃO pode fazer, e por quê
@@ -391,29 +631,38 @@ não é convencer o modelo; é **não dar poder nenhum a ele**:
   fora. E se uma manchete suspeita mandar escrever uma palavra-chave, o agente percebe: ele
   compara o texto do modelo com as palavras que **só** aparecem nas manchetes suspeitas, e
   descarta a linha que repetir qualquer uma delas — pega canário que ninguém listou antes;
+- **não julga valor.** "o retorno foi ruim" é opinião de um modelo de 4 bilhões de parâmetros
+  sobre o dinheiro de alguém; "o retorno foi de -2,30%" é fato. Linha com "pouco", "muito",
+  "bom", "ruim", "alto", "baixo" e companhia é jogada fora. (De propósito a peneira **não** pega
+  "abaixo", "acima" e "negativo", que descrevem posição e sinal, não valor.);
 - **se sobrar pouca coisa, não tem IA.** Menos de 5 linhas aprovadas, JSON inválido, formato fora
   do schema ou Ollama fora do ar: o relatório do dia vira só as métricas, escritas em Python. O
-  rodapé sempre diz de onde veio o texto.
+  rodapé sempre diz de onde veio o texto;
+- **o cérebro não vê segredo nenhum.** O serviço de consulta não recebe arquivo de ambiente — nem
+  as chaves da Binance, nem o tópico do ntfy — e a única pasta em que ele pode escrever é a das
+  manchetes do dia.
 
 O modelo roda **local**, pelo Ollama em `127.0.0.1` — nenhuma manchete e nenhum número da sua
 carteira sai da máquina.
 
-### O modo sombra
+### O registro das consultas
 
-Todo dia o agente também responde, para cada moeda, o que **ele** faria: `comprar`, `vender` ou
-`esperar`, com confiança de 0 a 1, os motivos e quais manchetes pesaram. Isso vira uma linha nova
-em `agente/dados/sombra.jsonl`, junto com o preço, a média e a **decisão real da regra** naquele
-dia. O arquivo é só de acréscimo: opinião velha é registro histórico e não pode ser editada depois.
+Cada pergunta do bot vira uma linha em `agente/dados/consultas.jsonl`, com a data, a moeda, as
+métricas **exatamente como foram enviadas**, a resposta, a decisão da regra, o nível e a decisão
+final. O arquivo é só de acréscimo: registro histórico que dá pra editar depois não vale nada
+como registro. (Ele substituiu o `sombra.jsonl` da versão anterior, em que o agente perguntava
+sozinho e a IA via a regra no prompt; aquele arquivo virou `sombra_v1.jsonl` e não é lido por
+ninguém.)
 
-A opinião **nunca é executada**. O campo `"executado": false` está gravado em cada linha para não
-sobrar dúvida. A ideia é simples: daqui a alguns meses, com dados suficientes,
+Daqui a alguns meses, com dados suficientes,
 
 ```fish
 nix-shell --run "python -m agente avaliar"
 ```
 
-compara três coisas — o que o modelo achou, o que a regra fez e o que o preço fez depois (7, 14 e
-30 dias). Enquanto a amostra for pequena, o comando diz isso em maiúsculas antes de mostrar
+compara três coisas — o que a IA achou, o que a regra fez e o que o preço fez depois (7, 14 e 30
+dias) —, simula "regra + freio" contra "regra pura" em todo o histórico e diz se o critério já
+foi atingido. Enquanto a amostra for pequena, o comando avisa em maiúsculas antes de mostrar
 qualquer número: abaixo de 60 dias **não dá pra concluir nada**, e um punhado de acertos é sorte,
 não evidência. É a mesma régua que reprovou as cinco estratégias anteriores.
 
@@ -495,9 +744,21 @@ curl -s -m 4 http://(ip -4 addr show scope global | string match -rg 'inet (\S+)
   inventado e ordem disfarçada, mas não pega frase errada com número certo (um dos modelos
   testados escreveu "a média caiu 16%" quando quem caiu foi o preço) nem notícia alucinada sem
   número. Por isso ele é analista: o relatório dele é para ler, não para obedecer.
-- **O modo sombra ainda não tem amostra.** São poucos dias de opinião gravada. Qualquer conclusão
+- **O modo sombra ainda não tem amostra.** O `consultas.jsonl` começou do zero. Qualquer conclusão
   sobre "o modelo é melhor que a regra" precisa de meses — o `avaliar` avisa isso antes de mostrar
-  qualquer porcentagem.
+  qualquer porcentagem, e o critério pra ligar o freio exige seis.
+- **A IA custa tempo de rodada.** Cada consulta é uma resposta de modelo local: de segundos num
+  PC moderno a 9 minutos num i5 sem GPU, vezes duas moedas. O `TimeoutStartSec` do bot é
+  calculado pra caber as duas, mas uma máquina muito lenta pode transformar a rodada diária num
+  processo de meia hora. Se isso incomodar, o nível `desligado` devolve o bot de antes.
+- **A simulação do freio é uma aproximação.** Ela usa só o que está no `consultas.jsonl`,
+  reconstrói o alvo da regra a partir das decisões gravadas e não simula aporte semanal nem
+  escorregão. Ela responde uma pergunta só — "o freio teria terminado pior?" — e não serve pra
+  estimar retorno.
+- **Prompt injection não está "resolvido".** O cérebro recusa resposta que dá ordem ou repete o
+  canário de uma manchete suspeita, e o bot recusa de novo do lado dele. Nada disso impede um
+  modelo de ser *sutilmente* influenciado por uma manchete plantada: impede que isso vire ordem.
+  É por isso que o freio, quando ligar, só vai poder **não comprar**.
 - **Nada disso é recomendação de investimento.** Veja o aviso lá em cima; ele vale de novo aqui.
 
 ## Licença

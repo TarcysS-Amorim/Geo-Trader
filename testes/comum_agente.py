@@ -138,8 +138,10 @@ class ConsultaFalsa:
         ("demora", s) .. dorme s segundos antes de responder (pra testar timeout)
     """
 
-    def __init__(self, respostas=()):
+    def __init__(self, respostas=(), padrao=None):
         self.respostas = list(respostas)
+        self.padrao = padrao or {"acao": "esperar", "confianca": 0.5, "motivos": [],
+                                 "manchetes_usadas": []}
         self.recebidos = []
         dono = self
 
@@ -148,25 +150,24 @@ class ConsultaFalsa:
 
             def _responder(self, codigo, corpo):
                 dados = corpo if isinstance(corpo, bytes) else json.dumps(corpo).encode("utf-8")
-                self.send_response(codigo)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(dados)))
-                self.end_headers()
-                self.wfile.write(dados)
+                try:
+                    self.send_response(codigo)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(dados)))
+                    self.end_headers()
+                    self.wfile.write(dados)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass            # o teste do timeout desiste antes da resposta: é o esperado
 
             def do_POST(self):
                 n = int(self.headers.get("Content-Length") or 0)
                 dono.recebidos.append(json.loads(self.rfile.read(n).decode("utf-8")))
-                r = dono.respostas.pop(0) if dono.respostas else {"acao": "esperar",
-                                                                  "confianca": 0.5,
-                                                                  "motivos": [],
-                                                                  "manchetes_usadas": []}
+                r = dono.respostas.pop(0) if dono.respostas else dono.padrao
                 if isinstance(r, tuple) and r[0] == "erro":
                     return self._responder(int(r[1]), {"erro": "deu ruim"})
                 if isinstance(r, tuple) and r[0] == "demora":
                     time.sleep(float(r[1]))
-                    r = {"acao": "esperar", "confianca": 0.5, "motivos": [],
-                         "manchetes_usadas": []}
+                    r = dono.padrao
                 if isinstance(r, str):
                     return self._responder(200, r.encode("utf-8"))
                 self._responder(200, r)

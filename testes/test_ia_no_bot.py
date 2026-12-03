@@ -235,5 +235,67 @@ class TesteFreio(unittest.TestCase):
             self.assertEqual(estado["bolsos"][s]["unidades"], 0.0)
 
 
+class TesteBacktestIdentico(unittest.TestCase):
+    """A promessa mais importante desta etapa: com "desligado" e com "sombra", o bot decide
+    EXATAMENTE o que decidia antes da IA existir — em todo o backtest, dia por dia.
+
+    O serviço falso responde sempre "esperar" com confiança 1.0: é a resposta que MAIS tentaria
+    mudar a decisão (no nível freio ela seguraria toda compra). Se mesmo assim as três carteiras
+    terminarem iguais, a sombra não está interferindo em nada.
+    """
+
+    DIAS = 400                       # últimos 400 dias das velas congeladas
+
+    @classmethod
+    def setUpClass(cls):
+        from testes.comum import historico
+        cls.dados = historico()
+        if cls.dados is None:
+            raise unittest.SkipTest("faltam as velas congeladas em testes/dados_fixos/")
+        cls.dias = cls.dados["BTC/USDT"].index[-cls.DIAS:]
+
+    def _replay(self, nivel, url, pasta):
+        """Roda o bot dia a dia e devolve (ordens de cada dia, carteira de cada dia)."""
+        antes = dict(consulta_ia.IA)
+        consulta_ia.IA.update(cfg(url, nivel), pasta_dados=pasta)
+        ordens, carteiras = [], []
+        try:
+            with Caixa(), sem_aporte():
+                for d in self.dias:
+                    mer = MercadoFalso(self.dados, d)
+                    n, estado = quieto(tv.rodar, "papel", mercado=mer, hoje=d)[0]
+                    ordens.append(n)
+                    carteiras.append({s: round(estado["bolsos"][s]["unidades"], 10)
+                                      for s in TENDENCIA["moedas"]})
+        finally:
+            consulta_ia.IA.clear()
+            consulta_ia.IA.update(antes)
+        return ordens, carteiras
+
+    def test_desligado_e_sombra_decidem_igual_em_todo_o_backtest(self):
+        sempre_esperar = {"acao": "esperar", "confianca": 1.0, "motivos": ["teste"],
+                          "manchetes_usadas": []}
+        with Caixa() as caixa, ConsultaFalsa(padrao=sempre_esperar) as servico:
+            dados = os.path.join(caixa.pasta, "dados")
+            desligado = self._replay("desligado", servico.url, dados)
+            perguntas_depois_do_desligado = len(servico.recebidos)
+            sombra = self._replay("sombra", servico.url, dados)
+            perguntas = len(servico.recebidos)
+            gravadas = len(consulta_ia.ler_tudo(dados))
+
+        self.assertEqual(perguntas_depois_do_desligado, 0,
+                         "o nível desligado perguntou alguma coisa")
+        self.assertEqual(perguntas, self.DIAS * len(TENDENCIA["moedas"]),
+                         "a sombra não perguntou uma vez por moeda por dia")
+        self.assertEqual(gravadas, perguntas, "nem toda consulta foi gravada")
+
+        difs = [f"{self.dias[i].date()}: desligado={desligado[1][i]} sombra={sombra[1][i]}"
+                for i in range(self.DIAS) if desligado[1][i] != sombra[1][i]]
+        self.assertEqual(difs[:3], [],
+                         f"{len(difs)} dia(s) com carteira diferente em {self.DIAS}")
+        self.assertEqual(desligado[0], sombra[0], "a sombra mudou o número de ordens de algum dia")
+        self.assertGreater(sum(desligado[0]), 0, "o backtest não operou nenhuma vez: teste vazio")
+
+
 if __name__ == "__main__":
     unittest.main()

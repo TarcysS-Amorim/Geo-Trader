@@ -7,15 +7,24 @@
 #   services.tendencia-bot.modo = "papel";            # papel | demo | real
 #   services.tendencia-bot.horario = "*-*-* 00:10:00 UTC";
 #   services.tendencia-bot.painel.enable = true;
-#   services.tendencia-bot.agente.enable = true;      # o analista de IA, depois da rodada
+#   services.tendencia-bot.agente.enable = true;      # o analista de IA + o serviço de consulta
+#   services.tendencia-bot.ia.nivel = "sombra";       # desligado | sombra  (freio ainda não)
 #
-# O serviço do bot é ONESHOT: o timer acorda ele uma vez por dia, ele decide, executa e sai.
-# O painel é SÓ LEITURA e de propósito NÃO recebe o arquivo de ambiente com as chaves.
+# QUATRO UNIDADES, e só uma delas chega perto de dinheiro:
 #
-# O AGENTE é outro oneshot, disparado DEPOIS do bot: ele lê as métricas, pede um resumo ao
-# modelo local e manda o relatório pro celular. Ele nunca manda ordem (veja agente/__init__.py).
-# Este módulo NÃO liga o Ollama: quem faz isso é o `services.ollama` do NixOS, e ele tem que
-# escutar só em 127.0.0.1. Sem Ollama no ar, o agente manda o relatório só com as contas.
+#   tendencia-bot ......... ONESHOT no timer: decide, executa e sai. É o único que recebe as
+#                           chaves da Binance (arquivoAmbiente);
+#   tendencia-consulta .... o CÉREBRO: um servidor em 127.0.0.1 que o bot pergunta antes de
+#                           decidir. Fica de pé, reinicia sozinho, não recebe arquivo de
+#                           ambiente nenhum e só pode escrever na pasta das manchetes;
+#   tendencia-agente ...... ONESHOT no timer das 21:30: o relatório diário pro celular. Recebe
+#                           só o arquivoAvisos (o tópico do ntfy), nunca as chaves;
+#   painel-bot ............ o painel web, SÓ LEITURA, sem arquivo de ambiente.
+#
+# Nenhum deles, fora o primeiro, tem como mandar ordem (veja agente/__init__.py e o teste
+# testes/test_agente_sem_poder.py). Este módulo NÃO liga o Ollama: quem faz isso é o
+# `services.ollama` do NixOS, e ele tem que escutar só em 127.0.0.1. Sem Ollama no ar, o
+# relatório sai só com as contas e a consulta falha — e o bot segue a regra.
 { config, lib, pkgs, ... }:
 
 let
@@ -46,6 +55,16 @@ in
       type = types.str;
       default = "users";
       description = "Grupo do serviço.";
+    };
+
+    rodarBot = mkOption {
+      type = types.bool;
+      default = true;
+      description = ''
+        Se o serviço e o timer do BOT existem nesta máquina. Deixe `false` numa máquina que só
+        hospeda o cérebro (o serviço de consulta) e o relatório: lá não há chave nem estado, e
+        um segundo bot rodando em modo papel só confundiria o histórico.
+      '';
     };
 
     diretorio = mkOption {
@@ -237,6 +256,17 @@ in
         '';
       };
 
+      consultaPastaDados = mkOption {
+        type = types.str;
+        default = "${cfg.diretorio}/agente/dados";
+        defaultText = lib.literalExpression ''"''${diretorio}/agente/dados"'';
+        description = ''
+          Onde o serviço de consulta grava as manchetes do dia. É o ÚNICO caminho em que ele tem
+          permissão de escrever: o estado do bot, o log e o csv das ordens ficam fora do
+          `ReadWritePaths` dele. O módulo cria a pasta se não existir.
+        '';
+      };
+
       freioConfiancaMinima = mkOption {
         type = types.float;
         default = 0.8;
@@ -267,20 +297,23 @@ in
           Por enquanto use "sombra" (pergunta, grava e ignora) ou "desligado".
         '';
       }
-      {
-        assertion = cfg.ia.nivel == "desligado" || cfg.agente.enable;
-        message = ''
-          services.tendencia-bot.ia.nivel = "${cfg.ia.nivel}" precisa de alguém pra perguntar:
-          ligue services.tendencia-bot.agente.enable (que sobe o serviço de consulta) ou aponte
-          ia.consultaUrl pra a máquina onde o agente roda.
-        '';
-      }
     ];
 
-    systemd.services.tendencia-bot = {
+    # Não é erro: é o arranjo de duas máquinas (o bot aqui, o cérebro lá). Mas é o tipo de coisa
+    # que também acontece por esquecimento, e aí o bot pergunta todo dia pra uma porta fechada.
+    warnings = lib.optional (cfg.rodarBot && cfg.ia.nivel != "desligado" && !cfg.agente.enable) ''
+      services.tendencia-bot.ia.nivel = "${cfg.ia.nivel}" com agente.enable = false: este
+      computador não sobe o serviço de consulta. Confira que ia.consultaUrl
+      ("${cfg.ia.consultaUrl}") aponta pra a máquina onde o agente roda. Se não houver ninguém
+      escutando ali, o bot segue a regra dos 200 dias e registra o motivo em toda rodada — que é
+      o comportamento certo, mas provavelmente não é o que você queria.
+    '';
+
+    systemd.services.tendencia-bot = mkIf cfg.rodarBot {
       description = "estratégia da média de 200 dias (${cfg.modo})";
       wants = [ "network-online.target" ];
-      after = [ "network-online.target" ];
+      after = [ "network-online.target" ]
+        ++ lib.optional cfg.agente.enable "tendencia-consulta.service";
       environment = {
         PYTHONUNBUFFERED = "1";
         TZ = "UTC";                                   # a vela diária da Binance fecha em UTC
@@ -316,7 +349,7 @@ in
       };
     };
 
-    systemd.timers.tendencia-bot = {
+    systemd.timers.tendencia-bot = mkIf cfg.rodarBot {
       description = "dispara a estratégia da média de 200 dias em ${cfg.horario}";
       wantedBy = [ "timers.target" ];
       timerConfig = {
@@ -373,6 +406,52 @@ in
         Persistent = true;
         RandomizedDelaySec = 120;
         Unit = "tendencia-agente.service";
+      };
+    };
+
+    # ------------------------------------------------------------------ cérebro (consulta)
+    # Sobe junto com a máquina e fica de pé: é o bot que decide quando perguntar, e ele pergunta
+    # na hora da rodada. O serviço NÃO recebe arquivo de ambiente nenhum — nem as chaves da
+    # Binance, nem o tópico do ntfy — e a única pasta em que ele pode escrever é a das manchetes.
+    systemd.tmpfiles.rules = lib.mkIf cfg.agente.enable [
+      "d ${cfg.ia.consultaPastaDados} 0750 ${cfg.user} ${cfg.group} -"
+    ];
+
+    systemd.services.tendencia-consulta = mkIf cfg.agente.enable {
+      description = "serviço de consulta do agente (o cérebro; 127.0.0.1:${toString cfg.ia.consultaPorta})";
+      wantedBy = [ "multi-user.target" ];
+      wants = [ "network-online.target" ];
+      after = [ "network-online.target" "ollama.service" ];
+      environment = {
+        PYTHONUNBUFFERED = "1";
+        TZ = "UTC";
+        AGENTE_MODELO = cfg.agente.modelo;
+        OLLAMA_URL = cfg.agente.ollamaUrl;
+        AGENTE_TIMEOUT_S = toString cfg.agente.timeoutSegundos;
+        AGENTE_THREADS = toString cfg.agente.threads;
+        AGENTE_DADOS = cfg.ia.consultaPastaDados;
+      };
+      serviceConfig = {
+        Type = "simple";
+        User = cfg.user;
+        Group = cfg.group;
+        WorkingDirectory = cfg.diretorio;
+        # o serviço escuta só em 127.0.0.1 — isso está travado no agente/servidor.py
+        ExecStart = "${cfg.pacote}/bin/tendencia-agente consulta "
+          + "--porta ${toString cfg.ia.consultaPorta} "
+          + "--dados ${cfg.ia.consultaPastaDados}";
+        Restart = "always";
+        RestartSec = 10;
+        # de propósito SEM EnvironmentFile: o cérebro não vê chave nem tópico do ntfy
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectSystem = "strict";
+        ProtectHome = "read-only";
+        ReadWritePaths = [ cfg.ia.consultaPastaDados ];   # só as manchetes do dia
+        ProtectKernelTunables = true;
+        ProtectControlGroups = true;
+        RestrictSUIDSGID = true;
+        LockPersonality = true;
       };
     };
 

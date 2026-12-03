@@ -12,7 +12,6 @@ O que é cobrado:
   simulação ........... regra+freio contra regra pura nos mesmos dias e preços;
   critério ............ diz "atingido" ou "ainda não", e por quê — e não é atingido por acidente.
 """
-import json
 import os
 import unittest
 from datetime import datetime, timedelta

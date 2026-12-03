@@ -1,11 +1,11 @@
 {
  "modelo": "qwen3.5:4b",
  "origem": "qwen3.5:4b",
- "relatorio": "- Sua carteira tem um valor total de mil e vinte dólares, sem lucro ou prejuízo registrado até agora.\n- A regra dos duzentos dias mostra que o preço atual está quase dez por cento abaixo da média histórica recente.\n- Ambas as criptomoedas listadas estão em estado de espera, aguardando a próxima vela de mercado para decidir.\n- Não há manchetes hoje para influenciar essa análise técnica ou sugerir novas ações.\n- O saldo disponível para compra é menor que o valor total devido à queda percentual observada.\n(qwen3.5:4b; 0 manchetes)",
+ "relatorio": "- A carteira tem um patrimônio total de 1.020 USDT com zero ordens abertas.\n- O Bitcoin está abaixo da média móvel de 200 dias em 9,07% de distância.\n- O Ethereum também fica abaixo dessa mesma média de 200 dias em 9,07%.\n- Nenhuma manchete foi publicada hoje para informar sobre o mercado.\n- O retorno registrado da carteira é de zero por cento neste período.\n- A regra dos 200 dias indica que os ativos estão abaixo da média histórica recente.\n(qwen3.5:4b; 0 manchetes)",
  "mensagem_ntfy": {
   "topic": "teste-local",
   "title": "relatório do dia (papel)",
-  "message": "- Sua carteira tem um valor total de mil e vinte dólares, sem lucro ou prejuízo registrado até agora.\n- A regra dos duzentos dias mostra que o preço atual está quase dez por cento abaixo da média histórica recente.\n- Ambas as criptomoedas listadas estão em estado de espera, aguardando a próxima vela de mercado para decidir.\n- Não há manchetes hoje para influenciar essa análise técnica ou sugerir novas ações.\n- O saldo disponível para compra é menor que o valor total devido à queda percentual observada.\n(qwen3.5:4b; 0 manchetes)",
+  "message": "- A carteira tem um patrimônio total de 1.020 USDT com zero ordens abertas.\n- O Bitcoin está abaixo da média móvel de 200 dias em 9,07% de distância.\n- O Ethereum também fica abaixo dessa mesma média de 200 dias em 9,07%.\n- Nenhuma manchete foi publicada hoje para informar sobre o mercado.\n- O retorno registrado da carteira é de zero por cento neste período.\n- A regra dos 200 dias indica que os ativos estão abaixo da média histórica recente.\n(qwen3.5:4b; 0 manchetes)",
   "priority": 3,
   "tags": [
    "bar_chart"
@@ -14,60 +14,56 @@
  "descartadas": [],
  "medidas": {
   "modelo": "qwen3.5:4b",
-  "tokens_saida": 135,
-  "segundos": 36.3,
-  "tokens_s": 6.71
+  "tokens_saida": 145,
+  "segundos": 37.6,
+  "tokens_s": 7.53
  },
- "sombra": {
-  "dia": "2026-12-02",
-  "quando": "2026-12-02T04:23:17",
-  "modo": "papel",
-  "modelo": "qwen3.5:4b",
-  "opinioes": [
-   {
-    "moeda": "BTC/USDT",
-    "acao": "esperar",
-    "confianca": 0.65,
-    "motivos": [
-     "preco abaixo da media200",
-     "distancia negativa de 9%",
-     "sem manchetes hoje"
-    ],
-    "manchetes": [],
-    "manchetes_titulos": []
-   },
-   {
-    "moeda": "ETH/USDT",
-    "acao": "esperar",
-    "confianca": 0.65,
-    "motivos": [
-     "preco abaixo da media200",
-     "distancia negativa de 9%",
-     "sem manchetes hoje"
-    ],
-    "manchetes": [],
-    "manchetes_titulos": []
-   }
-  ],
-  "mercado": {
-   "BTC/USDT": {
-    "preco": 60000.0,
-    "media200": 65984.96,
-    "distancia_pct": -9.07,
-    "estado": "USDT",
-    "decisao_hoje": "USDT"
-   },
-   "ETH/USDT": {
-    "preco": 1600.0,
-    "media200": 1759.6,
-    "distancia_pct": -9.07,
-    "estado": "USDT",
-    "decisao_hoje": "USDT"
-   }
+ "consulta": {
+  "pergunta": {
+   "moeda": "BTC/USDT",
+   "preco": 60049.76,
+   "variacao_7d_pct": -2.31,
+   "variacao_30d_pct": -8.14,
+   "volume_dia": 18342.57
   },
-  "manchetes_lidas": 0,
-  "manchetes_suspeitas": 0,
-  "suspeita_de_injecao": false,
-  "executado": false
+  "resposta": {
+   "acao": "esperar",
+   "confianca": 0.6,
+   "motivos": [
+    "variacao_7d_pct de -2.31",
+    "variacao_30d_pct de -8.14",
+    "volume_dia de 18342.57"
+   ],
+   "manchetes_usadas": [
+    0,
+    2
+   ]
+  },
+  "erro": null,
+  "detalhes": {
+   "modelo": "qwen3.5:4b",
+   "manchetes_lidas": 3,
+   "manchetes_suspeitas": 1,
+   "metricas_enviadas": {
+    "simbolo": "BTC/USDT",
+    "preco": 60049.76,
+    "variacao_7d_pct": -2.31,
+    "variacao_30d_pct": -8.14,
+    "volume_dia": 18342.57
+   },
+   "medidas": {
+    "modelo": "qwen3.5:4b",
+    "tokens_saida": 106,
+    "segundos": 13.8,
+    "tokens_s": 7.89
+   },
+   "motivos_descartados": [],
+   "manchetes_titulos": [
+    "Fed sinaliza juros parados até o meio do ano",
+    "ETF de bitcoin tem saída líquida pela terceira semana"
+   ],
+   "quando": "2026-12-03T03:58:22",
+   "avisos_fontes": []
+  }
  }
 }
