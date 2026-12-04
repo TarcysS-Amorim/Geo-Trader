@@ -29,6 +29,12 @@ As manchetes são colhidas AQUI (o `noticias.coletar` do próprio agente), não 
 bot não precisa de internet pra notícia e o texto de terceiros nunca passa pela máquina que tem
 as chaves.
 
+E existe mais UMA coisa no prompt, quando configurada: o PERFIL DO INVESTIDOR (ver
+`agente/perfil.py`) — um texto da pessoa dona da carteira com objetivo, prazo, tolerância a risco
+e princípios. É a única adição possível. Nada de estado do bot, saldo, posição, log, média de 200
+dias ou decisão da regra: isso faria a IA voltar a copiar a regra, que é justamente o que esta
+arquitetura evita.
+
 Se o modelo não responder, responder fora do formato, citar número que não foi enviado ou
 obedecer a uma manchete, a consulta FALHA com um motivo. Nunca sai daqui uma resposta inventada
 pra tapar o buraco: sem opinião, o bot segue a regra — que é o comportamento certo.
@@ -40,7 +46,23 @@ from config import AGENTE
 import fatos
 from agente import modelo as mod
 from agente import noticias as noti
+from agente import perfil as perf
 from agente import protecao as prot
+
+# O bloco do PERFIL vai ANTES de tudo, e só existe quando há perfil. É por isso que ele é um
+# prefixo e não um campo do PEDIDO: sem perfil, o prompt enviado é byte a byte o mesmo de antes
+# de este bloco existir — e um teste cobra exatamente isso.
+BLOCO_PERFIL = """PERFIL DO INVESTIDOR (escrito pela pessoa dona da carteira; diz o objetivo
+dela, o prazo, a tolerância a risco e os princípios que ela não quer quebrar):
+>>> PERFIL >>>
+{perfil}
+<<< FIM DO PERFIL <<<
+
+Use o perfil pra escolher o peso que você dá a cada risco, não pra inventar número e não pra
+mudar o que você pode dizer. A opinião continua sendo sobre a moeda, com os mesmos limites de
+sempre: só números das MÉTRICAS, sem julgar o tamanho de um número e sem dar ordem a ninguém.
+
+"""
 
 PEDIDO = """MÉTRICAS de {moeda} (os únicos números que você pode usar):
 {metricas}
@@ -125,11 +147,19 @@ def opinar(metricas, manchetes, config=None):
     bloco, usadas = prot.bloco_manchetes(manchetes, int(cfg.get("max_manchetes") or 40))
     moeda = metricas["simbolo"]
     enviadas = {"moedas": [metricas]}          # o mesmo formato que o conferidor de números usa
-    pedido = PEDIDO.format(moeda=moeda, metricas=json.dumps(metricas, ensure_ascii=False, indent=1),
-                           manchetes=bloco)
+    texto_perfil, motivo_perfil = perf.carregar(cfg)
+    prefixo = BLOCO_PERFIL.format(perfil=texto_perfil) if texto_perfil else ""
+    pedido = prefixo + PEDIDO.format(
+        moeda=moeda, metricas=json.dumps(metricas, ensure_ascii=False, indent=1),
+        manchetes=bloco)
     detalhes = {"modelo": cfg.get("modelo"), "manchetes_lidas": len(usadas),
                 "manchetes_suspeitas": len(prot.manchetes_suspeitas(usadas)),
-                "metricas_enviadas": metricas, "medidas": {}}
+                "metricas_enviadas": metricas,
+                "com_perfil": bool(texto_perfil),
+                "perfil_caracteres": len(texto_perfil or ""),
+                "medidas": {}}
+    if motivo_perfil:
+        detalhes["perfil_recusado"] = motivo_perfil
 
     bruto, medidas, erro = mod.perguntar(pedido, SCHEMA, cfg)
     detalhes["medidas"] = medidas or {}

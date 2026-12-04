@@ -49,6 +49,17 @@ PROIBIDO_NO_TEXTO = [
 ]
 ARQUIVOS = sorted(os.path.join(PASTA, n) for n in os.listdir(PASTA) if n.endswith(".py"))
 
+# O CAMINHO DA CONSULTA: os módulos que o serviço de consulta carrega pra responder ao bot.
+# Nenhum deles pode encostar nos arquivos do bot — nem pra ler. O cérebro recebe números por
+# HTTP e lê, no máximo, o arquivo de perfil; de resto ele não sabe nem onde o bot mora.
+CAMINHO_DA_CONSULTA = ("cerebro.py", "servidor.py", "perfil.py", "modelo.py", "noticias.py",
+                       "protecao.py")
+# pedaços de nome que denunciam alguém abrindo estado, log ou csv de ordens do bot
+ARQUIVOS_DO_BOT = ("estado_tendencia", "log_tendencia", "operacoes_tendencia",
+                   "ler_estado", "ler_log", "caminho_estado", "serie_patrimonio")
+# e os dois módulos que SABEM onde esses arquivos ficam (e como falar com a Binance)
+MODULOS_QUE_LEEM_O_BOT = ("agente.metricas", "agente.leitura", "tendencia_viva", "consulta_ia")
+
 
 class TesteAgenteSemPoder(unittest.TestCase):
 
@@ -98,6 +109,81 @@ class TesteAgenteSemPoder(unittest.TestCase):
                                 achados.append(f"{os.path.basename(arquivo)}:{no.lineno} "
                                                f"texto com {proibido}")
         self.assertEqual(achados, [], "o agente mexe com credencial ou com rota privada")
+
+    # ------------------------------------------------- 1b) o cérebro não abre arquivo do bot
+    def test_consulta_nao_menciona_arquivo_do_bot(self):
+        """Nem o nome do estado, nem o do log, nem o da função que os lê."""
+        achados = []
+        for nome in CAMINHO_DA_CONSULTA:
+            caminho = os.path.join(PASTA, nome)
+            with open(caminho, encoding="utf-8") as f:
+                arvore = ast.parse(f.read(), caminho)
+            for no in ast.walk(arvore):
+                alvos = []
+                if isinstance(no, ast.Constant) and isinstance(no.value, str):
+                    alvos = [no.value]
+                elif isinstance(no, ast.Attribute):
+                    alvos = [no.attr]
+                elif isinstance(no, ast.Name):
+                    alvos = [no.id]
+                for alvo in alvos:
+                    # a docstring que EXPLICA a proibição não conta: ela não abre arquivo nenhum
+                    if isinstance(no, ast.Constant) and alvo.count("\n") > 2:
+                        continue
+                    for proibido in ARQUIVOS_DO_BOT:
+                        if proibido in alvo:
+                            achados.append(f"{nome}:{no.lineno} {proibido}")
+        self.assertEqual(achados, [], "o caminho da consulta fala em arquivo do bot")
+
+    def test_consulta_nao_importa_quem_le_o_bot(self):
+        """O cérebro recebe números por HTTP: ele não precisa (e não pode) ler o estado."""
+        achados = []
+        for nome in CAMINHO_DA_CONSULTA:
+            caminho = os.path.join(PASTA, nome)
+            with open(caminho, encoding="utf-8") as f:
+                arvore = ast.parse(f.read(), caminho)
+            for no in ast.walk(arvore):
+                if isinstance(no, ast.Import):
+                    modulos = [a.name for a in no.names]
+                elif isinstance(no, ast.ImportFrom):
+                    modulos = [f"{no.module or ''}.{a.name}" for a in no.names] + [no.module or ""]
+                else:
+                    continue
+                for m in modulos:
+                    for proibido in MODULOS_QUE_LEEM_O_BOT:
+                        if m == proibido or m.startswith(proibido + "."):
+                            achados.append(f"{nome}:{no.lineno} importa {m}")
+        self.assertEqual(achados, [], "o caminho da consulta importou quem lê os arquivos do bot")
+
+    def test_so_o_perfil_abre_arquivo_fora_da_pasta_de_dados(self):
+        """Quem chama open() no caminho da consulta: só o perfil.py e o noticias.py."""
+        abrem = set()
+        for nome in CAMINHO_DA_CONSULTA:
+            caminho = os.path.join(PASTA, nome)
+            with open(caminho, encoding="utf-8") as f:
+                arvore = ast.parse(f.read(), caminho)
+            for no in ast.walk(arvore):
+                if isinstance(no, ast.Call) and isinstance(no.func, ast.Name) \
+                        and no.func.id == "open":
+                    abrem.add(nome)
+        self.assertEqual(abrem, {"perfil.py", "noticias.py"},
+                         "alguém novo no caminho da consulta começou a abrir arquivo")
+
+    def test_servico_de_consulta_nao_carrega_quem_le_o_bot(self):
+        """A prova em tempo de execução: subir o serviço num Python limpo não importa o módulo
+        que lê o estado, nem o que fala com a Binance, nem o pandas."""
+        import subprocess
+        import sys
+        codigo = ("import sys\n"
+                  "from agente import servidor, cerebro\n"
+                  "proibidos = ('agente.metricas', 'agente.leitura', 'tendencia_viva',\n"
+                  "             'consulta_ia', 'ccxt', 'pandas')\n"
+                  "print(','.join(sorted(m for m in sys.modules if m in proibidos)))\n")
+        saida = subprocess.run([sys.executable, "-c", codigo], capture_output=True, text=True,
+                               cwd=os.path.dirname(PASTA))
+        self.assertEqual(saida.returncode, 0, saida.stderr)
+        self.assertEqual(saida.stdout.strip(), "",
+                         f"o serviço de consulta carregou: {saida.stdout.strip()}")
 
     # ------------------------------------------------------- 2) o que está carregado na memória
     def test_modulos_carregados_nao_tem_funcao_de_ordem(self):

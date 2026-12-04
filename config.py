@@ -63,7 +63,11 @@ AVISOS = {
 #  num_thread ..... núcleos entregues ao modelo (o HEIMDALL tem 4)
 #  num_ctx ........ tamanho da janela: as métricas + umas 40 manchetes cabem em 8k
 #  max_manchetes .. teto de manchetes por rodada (corta o prompt e o tempo)
-#  pasta_dados .... manchetes do dia, lista de vistas e o sombra.jsonl (fora do git)
+#  pasta_dados .... manchetes do dia, lista de vistas e o consultas.jsonl (fora do git)
+#  arquivo_perfil . caminho do PERFIL DO INVESTIDOR: um texto seu com objetivo, prazo, tolerância
+#                   a risco e princípios. É pessoal e fica FORA do repositório. Vazio = sem
+#                   perfil, e aí o prompt é exatamente o mesmo de antes de ele existir. Só o
+#                   serviço de consulta lê este arquivo; o bot nunca o abre
 AGENTE = {
     "modelo": os.getenv("AGENTE_MODELO", "qwen3.5:4b"),
     "url": os.getenv("OLLAMA_URL", "http://127.0.0.1:11434"),
@@ -73,6 +77,7 @@ AGENTE = {
     "keep_alive": "5m",
     "max_manchetes": 40,
     "pasta_dados": os.getenv("AGENTE_DADOS", "agente/dados"),
+    "arquivo_perfil": os.getenv("AGENTE_PERFIL", ""),
 }
 
 # CÉREBRO E BRAÇOS (consulta_ia.py) — o que o BOT faz com a opinião da IA.

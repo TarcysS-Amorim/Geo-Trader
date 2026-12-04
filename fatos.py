@@ -11,9 +11,15 @@ conversa sem ninguém importar ninguém em círculo:
 A lista é curta de propósito. A média de 200 dias, a distância até ela e a DECISÃO DA REGRA
 ficam de fora: quem recebe a resposta junto com a pergunta não dá uma segunda opinião, repete a
 primeira — e aí o placar do modo sombra não mediria nada.
+
+Mora aqui também o `so_numeros`, que é a outra ponta da mesma ideia: a lista dos números que o
+modelo tem permissão de citar na resposta.
 """
+import re
 
 JANELAS_VARIACAO = (7, 30)
+
+_NUMERO_SOLTO = re.compile(r"\d+(?:[.,]\d+)?")
 
 # Os campos da pergunta. "simbolo" é só a identificação; os outros são os fatos.
 CAMPOS_DA_OPINIAO = ("simbolo", "preco", "variacao_7d_pct", "variacao_30d_pct", "volume_dia")
@@ -46,6 +52,38 @@ def variacoes(diario):
     if "vol" in diario:
         saida["volume_dia"] = round(float(diario["vol"].iloc[-1]), 2)
     return saida
+
+
+def so_numeros(m):
+    """Todos os números que o modelo tem permissão de citar, tirados de um dicionário qualquer.
+
+    Mora aqui, e não no `agente/metricas.py`, porque quem usa é a peneira da saída
+    (`protecao.conferir_numeros`), que roda do lado do CÉREBRO. Se ela importasse o `metricas`,
+    o serviço de consulta carregaria junto o módulo que sabe abrir o estado e o log do bot — e
+    ele não tem o que fazer com isso. Aqui não há import nenhum pra carregar junto.
+    """
+    achados = set()
+
+    def anda(v):
+        if isinstance(v, dict):
+            for x in v.values():
+                anda(x)
+        elif isinstance(v, list):
+            for x in v:
+                anda(x)
+        elif isinstance(v, bool):
+            pass
+        elif isinstance(v, (int, float)):
+            for casas in (0, 1, 2):
+                achados.add(round(abs(round(float(v), casas)), 2))
+        elif isinstance(v, str):
+            for bruto in _NUMERO_SOLTO.findall(v):
+                try:
+                    achados.add(round(abs(float(bruto.replace(",", "."))), 2))
+                except ValueError:
+                    pass
+    anda(m)
+    return achados
 
 
 def da_moeda(simbolo, diario, preco=None):

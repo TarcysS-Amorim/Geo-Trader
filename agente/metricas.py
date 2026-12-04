@@ -18,7 +18,6 @@ O arquivo de estado do bot é aberto SÓ PRA LEITURA. Este módulo nunca grava n
 """
 import json
 import os
-import re
 from datetime import datetime, timezone
 
 from config import C, TENDENCIA
@@ -240,27 +239,6 @@ def texto_curto(m):
     return linhas
 
 
-def so_numeros(m):
-    """Todos os números que o modelo tem permissão de citar."""
-    achados = set()
-
-    def anda(v):
-        if isinstance(v, dict):
-            for x in v.values():
-                anda(x)
-        elif isinstance(v, list):
-            for x in v:
-                anda(x)
-        elif isinstance(v, bool):
-            pass
-        elif isinstance(v, (int, float)):
-            for casas in (0, 1, 2):
-                achados.add(round(abs(round(float(v), casas)), 2))
-        elif isinstance(v, str):
-            for bruto in re.findall(r"\d+(?:[.,]\d+)?", v):
-                try:
-                    achados.add(round(abs(float(bruto.replace(",", "."))), 2))
-                except ValueError:
-                    pass
-    anda(m)
-    return achados
+# `so_numeros` (os números que o modelo pode citar) mora no fatos.py: ele é puro e é
+# importado pelo protecao.py, que roda do lado do CÉREBRO — e o cérebro não pode carregar
+# este módulo, que sabe ler o estado e o log do bot. Um teste cobra isso.

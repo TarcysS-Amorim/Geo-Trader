@@ -20,7 +20,7 @@ dar poder nenhum ao modelo: a saída dele vira texto e um registro em arquivo, n
 import re
 import unicodedata
 
-from agente.metricas import so_numeros
+from fatos import so_numeros
 
 TAMANHO_MANCHETE = 300          # caracteres por manchete, o resto é cortado
 MAX_MANCHETES = 40
