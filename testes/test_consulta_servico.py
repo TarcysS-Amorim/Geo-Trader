@@ -16,6 +16,8 @@ O que este teste cobra:
 """
 import json
 import os
+import shutil
+import tempfile
 import threading
 import unittest
 import urllib.error
@@ -53,8 +55,12 @@ def digital(pasta):
 
 
 def config(url, modelo="modelo-de-teste"):
+    # colher_noticias=False é obrigatório aqui: sem ele o serviço vai nos RSS de verdade e grava
+    # as manchetes do dia na pasta de dados de VERDADE do agente. Teste não sai da máquina e não
+    # encosta em dado de produção.
     return {"modelo": modelo, "url": url, "timeout_s": 20, "num_thread": 2,
-            "num_ctx": 4096, "keep_alive": "0", "max_manchetes": 40}
+            "num_ctx": 4096, "keep_alive": "0", "max_manchetes": 40,
+            "colher_noticias": False}
 
 
 def resposta(acao="esperar", confianca=0.8, motivos=("variação de 7 dias de -2.3%",),
@@ -65,10 +71,17 @@ def resposta(acao="esperar", confianca=0.8, motivos=("variação de 7 dias de -2
 
 
 class Servico:
-    """Sobe o serviço de consulta numa porta SORTEADA (porta 0 = o sistema escolhe uma livre)."""
+    """Sobe o serviço de consulta numa porta SORTEADA (porta 0 = o sistema escolhe uma livre).
+
+    A pasta de dados é SEMPRE temporária: se o teste não escolher uma, o `tempfile` escolhe.
+    Apontar pro `agente/dados` de verdade (o padrão do config) seria escrever em dado de
+    produção a partir de um teste.
+    """
 
     def __init__(self, cfg, pasta=None):
-        self.srv = srv.servir(0, config=cfg, pasta_dados=pasta, servir_para_sempre=False,
+        self.pasta = pasta or tempfile.mkdtemp(prefix="teste_consulta_")
+        self.temporaria = pasta is None
+        self.srv = srv.servir(0, config=cfg, pasta_dados=self.pasta, servir_para_sempre=False,
                               quieto=True)
         self.url = f"http://127.0.0.1:{self.srv.server_address[1]}"
 
@@ -82,6 +95,8 @@ class Servico:
             self.srv.server_close()
         except Exception:
             pass
+        if self.temporaria:
+            shutil.rmtree(self.pasta, ignore_errors=True)
 
     def pedir(self, corpo, caminho="/consulta"):
         """Devolve (código HTTP, corpo já parseado)."""

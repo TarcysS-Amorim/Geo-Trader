@@ -99,7 +99,10 @@ class Consulta(BaseHTTPRequestHandler):
         comeco = time.time()
         try:
             resposta, detalhes, erro = cerebro.consultar(
-                corpo, config=self.config, pasta=self.pasta_dados)
+                corpo, config=self.config, pasta=self.pasta_dados,
+                # os testes desligam a coleta pra não sair da máquina nem tocar na pasta
+                # de dados de verdade; em produção isto não é definido e vale o padrão
+                colher=bool((self.config or AGENTE).get("colher_noticias", True)))
         except Exception as exc:                        # nada derruba o serviço
             return self.responder(500, {"erro": f"{type(exc).__name__}: {exc}"})
         detalhes["segundos"] = round(time.time() - comeco, 1)
