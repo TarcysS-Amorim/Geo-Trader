@@ -172,6 +172,48 @@ Se um dia ficar lento demais, as saídas na ordem: baixar `num_ctx` para 4096, c
 `max_manchetes` de 40 para 20 (é o prompt que custa), ou trocar para o `phi4-mini`, lembrando dos
 defeitos listados acima.
 
+## Quanto custa o perfil do investidor no prompt
+
+Medido em **2026-12-03**, mesma máquina e mesmo método, com o `qwen3.5:4b` já na memória. O
+perfil usado no teste tem **549 palavras / 3.026 caracteres** (um texto inventado, com objetivo,
+prazo, tolerância a risco, princípios e o que a pessoa espera de uma análise).
+
+Cada consulta usa métricas diferentes, de propósito: com o prompt repetido o Ollama devolve a
+leitura em 2.400 tok/s (cache de prefixo) e a medição não quer dizer nada.
+
+| | prompt | lido a | saída | tempo total |
+|---|---|---|---|---|
+| sem perfil | 563 tokens | 52,0 tok/s | ~96 tokens | **23,1 s** |
+| com perfil | 1.433 tokens | 72,7 tok/s | ~121 tokens | **36,3 s** |
+
+O perfil acrescenta **870 tokens de prompt (+155%)** e **+13,2 s por consulta** nesta máquina.
+Repare que a leitura fica *mais eficiente* com o prompt maior (72,7 contra 52,0 tok/s): o custo
+por token cai, mas são muito mais tokens.
+
+Testei também se a segunda consulta do dia aproveitaria o bloco do perfil já lido (as duas moedas
+compartilham o mesmo prefixo). **Não aproveita**: a segunda consulta leu os mesmos 1.433 tokens a
+72,4 tok/s. Então a conta é linear — cada moeda paga o perfil inteiro.
+
+### Estimativa para o HEIMDALL
+
+Pelas mesmas razões da seção anterior (leitura a ~14 tok/s, geração a ~3,4 tok/s):
+
+| | sem perfil | com perfil |
+|---|---|---|
+| ler o prompt | 563 ÷ 14 ≈ **40 s** | 1.433 ÷ 14 ≈ **102 s** |
+| escrever a resposta | 96 ÷ 3,4 ≈ **28 s** | 121 ÷ 3,4 ≈ **36 s** |
+| uma consulta | **~68 s** | **~138 s** |
+| a rodada inteira (BTC + ETH) | **~2,3 min** | **~4,6 min** |
+
+Somando o carregamento do modelo (~30 s em HD, ~5 s em SSD), a rodada diária com perfil fica em
+torno de **5 minutos**, com o mesmo intervalo honesto de erro de antes (as razões de IPC e de
+memória podem estar 30% otimistas ou pessimistas): **de 3,5 a 10 minutos**.
+
+O `ia.consultaTimeoutSegundos` padrão é de 600 s **por moeda** e o `TimeoutStartSec` do bot é
+`2 × esse valor + 300`. Com folga, portanto — mas é por isso que o teto do perfil é de 6.000
+caracteres: um perfil de 20 mil caracteres dobraria a rodada de novo, e aí o número deixaria de
+caber com conforto.
+
 ## Decisão
 
 **`qwen3.5:4b`**, por eliminação e não por entusiasmo:

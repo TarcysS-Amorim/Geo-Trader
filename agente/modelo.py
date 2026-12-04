@@ -101,9 +101,16 @@ def perguntar(pedido, schema, config=None, pensar=False):
     bruto = (resposta.get("message") or {}).get("content", "")
     dur = (resposta.get("eval_duration") or 0) / 1e9
     saidos = resposta.get("eval_count") or 0
-    medidas = {"modelo": cfg["modelo"], "tokens_saida": saidos,
+    lidos = resposta.get("prompt_eval_count") or 0
+    dur_prompt = (resposta.get("prompt_eval_duration") or 0) / 1e9
+    # `tokens_prompt` é o que custa quando o prompt cresce (o perfil, por exemplo): num
+    # processador sem AVX2 ler o prompt fica 1,5x mais lento, e escrever não muda — é a conta
+    # que está em pesquisa/agente/RESULTADO_MODELOS.md
+    medidas = {"modelo": cfg["modelo"], "tokens_saida": saidos, "tokens_prompt": lidos,
                "segundos": round((resposta.get("total_duration") or 0) / 1e9, 1),
-               "tokens_s": round(saidos / dur, 2) if dur else 0.0}
+               "segundos_prompt": round(dur_prompt, 1),
+               "tokens_s": round(saidos / dur, 2) if dur else 0.0,
+               "tokens_s_prompt": round(lidos / dur_prompt, 2) if dur_prompt else 0.0}
     try:
         return json.loads(bruto), medidas, None
     except Exception as exc:
