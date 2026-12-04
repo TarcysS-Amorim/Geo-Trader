@@ -199,6 +199,34 @@ in
         default = 4;
         description = "Quantos núcleos entregar ao modelo (o HEIMDALL tem 4).";
       };
+
+      arquivoPerfil = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "/home/fulano/.config/tendencia-bot/perfil.md";
+        description = ''
+          Caminho do PERFIL DO INVESTIDOR: um texto seu com o objetivo, o prazo, a tolerância a
+          risco e os princípios que você não quer quebrar. O serviço de consulta lê este arquivo
+          e põe o conteúdo num bloco próprio do prompt, antes das métricas e das manchetes.
+
+          SÓ o serviço de consulta recebe o caminho — o bot, o painel e o relatório não.
+
+          O arquivo tem que ficar FORA de `diretorio` (há uma assertion cobrando isso): ele é
+          pessoal e aquela pasta é um repositório git. Guarde em algo como
+          `~/.config/tendencia-bot/perfil.md`, com `chmod 600`.
+
+          Limites, todos tratados sem derrubar nada: arquivo inexistente, ilegível ou com mais de
+          6.000 caracteres fazem a consulta seguir SEM perfil, com o motivo no log. O perfil nunca
+          é cortado pela metade.
+
+          O QUE NÃO PODE IR NELE: saldo, posição, estado do bot, média de 200 dias ou qualquer
+          pista da decisão da regra. O cérebro não pode saber o que a regra decidiu — é disso que
+          depende o placar do modo sombra valer alguma coisa.
+
+          Editar o arquivo não exige reiniciar o serviço (ele relê quando a data de modificação
+          muda), mas MUDA o `prompt_id` e recomeça a contagem do critério do freio.
+        '';
+      };
     };
 
     # ---------------------------------------------------------------- cérebro e braços
@@ -280,6 +308,22 @@ in
 
   config = mkIf cfg.enable {
     assertions = [
+      {
+        # O perfil do investidor é pessoal e a pasta do bot é um repositório git. Juntar as duas
+        # coisas é esperar que um `git add -A` distraído publique o arquivo.
+        assertion = cfg.agente.arquivoPerfil == null
+          || !(lib.hasPrefix (cfg.diretorio + "/") cfg.agente.arquivoPerfil
+               || cfg.agente.arquivoPerfil == cfg.diretorio);
+        message = ''
+          services.tendencia-bot.agente.arquivoPerfil
+          ("${toString cfg.agente.arquivoPerfil}") está dentro de
+          services.tendencia-bot.diretorio ("${cfg.diretorio}").
+
+          Aquela pasta é um repositório git, e o perfil do investidor é um arquivo pessoal: mais
+          cedo ou mais tarde ele entraria num commit. Guarde fora dali, por exemplo em
+          ~/.config/tendencia-bot/perfil.md com chmod 600.
+        '';
+      }
       {
         # O freio existe no código e nos testes, mas ainda não pode ser ligado em produção:
         # antes disso é preciso atingir o critério de pesquisa/agente/CRITERIO.md (6 meses de
@@ -430,6 +474,8 @@ in
         AGENTE_TIMEOUT_S = toString cfg.agente.timeoutSegundos;
         AGENTE_THREADS = toString cfg.agente.threads;
         AGENTE_DADOS = cfg.ia.consultaPastaDados;
+      } // lib.optionalAttrs (cfg.agente.arquivoPerfil != null) {
+        AGENTE_PERFIL = cfg.agente.arquivoPerfil;     # só o cérebro recebe o perfil
       };
       serviceConfig = {
         Type = "simple";
@@ -448,6 +494,11 @@ in
         ProtectSystem = "strict";
         ProtectHome = "read-only";
         ReadWritePaths = [ cfg.ia.consultaPastaDados ];   # só as manchetes do dia
+        # a leitura do perfil, e só dela: o "-" na frente deixa o serviço subir mesmo antes de
+        # o arquivo existir. Nada aqui afrouxa o resto — o ProtectSystem continua "strict" e a
+        # única coisa que ele pode ESCREVER continua sendo a pasta das manchetes.
+        ReadOnlyPaths = lib.optional (cfg.agente.arquivoPerfil != null)
+          "-${cfg.agente.arquivoPerfil}";
         ProtectKernelTunables = true;
         ProtectControlGroups = true;
         RestrictSUIDSGID = true;

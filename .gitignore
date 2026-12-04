@@ -45,3 +45,10 @@ vistas.json
 
 # ---- anotações de migração: têm o meu usuário e os meus caminhos ----
 MIGRAR.md
+
+# ---- perfil do investidor: é pessoal e mora FORA do repositório ----
+# (o módulo NixOS tem uma assertion que recusa um perfil dentro da pasta do projeto;
+#  isto aqui é o cinto além do suspensório, pra um arquivo solto nunca virar commit)
+acionista*.md
+perfil*.md
+contexto/
