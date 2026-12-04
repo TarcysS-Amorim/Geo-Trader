@@ -146,7 +146,7 @@ ligado.
 | `config.py` | os ajustes: moedas, fatias, capital por modo, aporte, avisos |
 | `avisos.py` | notificação no celular pelo ntfy (só `urllib`) |
 | `painel.py` | painel web local, somente leitura |
-| `fatos.py` | a lista branca do que a IA pode receber (módulo puro, usado pelas duas pontas) |
+| `fatos.py` | a lista branca do que a IA pode receber + os números que ela pode citar (puro) |
 | `consulta_ia.py` | a ponta do **bot**: pergunta, valida de novo, aplica o nível e registra |
 | `agente/` | o agente de IA **analista**: relatório diário, serviço de consulta e o placar |
 | `testes/` | unittest offline: idempotência, equivalência, sem futuro, avisos, agente e IA |
@@ -230,6 +230,13 @@ estar executada e registrada.
 ntfy —, e a única pasta em que ele pode escrever é a das manchetes do dia. O que trafega na
 conversa é símbolo, preço, duas variações e volume: nenhum saldo, nenhum patrimônio, nenhuma
 decisão. É por isso que ele pode morar numa máquina diferente da que guarda as chaves.
+
+**E ele nem sabe onde o bot mora.** O caminho da consulta (`cerebro`, `servidor`, `perfil`,
+`modelo`, `noticias`, `protecao`) não importa o módulo que lê o estado do bot, não menciona o
+nome de nenhum arquivo dele e, num Python limpo, nem carrega o `pandas` ou o `ccxt`. Quatro
+testes cobram isso — inclusive um que sobe o serviço num subprocesso e olha o `sys.modules`.
+A única coisa que ele abre no disco, além das manchetes do dia, é o arquivo de perfil; no
+systemd, esse arquivo é o único `ReadOnlyPaths` concedido.
 
 **A IA não tem como mandar ordem.** No nível `sombra` a resposta dela é só gravada. No nível
 `freio` — que o módulo ainda recusa — a única coisa que ela consegue fazer é **impedir uma
@@ -330,7 +337,7 @@ O módulo não tem usuário nem caminho `/home` escrito dentro dele: tudo vem da
 | unidade | tipo | recebe segredo? |
 |---|---|---|
 | `tendencia-bot` | oneshot no timer (00:10 UTC) | sim: `arquivoAmbiente` + `arquivoAvisos` |
-| `tendencia-consulta` | sempre de pé, `Restart=always` | **não** |
+| `tendencia-consulta` | sempre de pé, `Restart=always` | só o `arquivoPerfil`, se houver |
 | `tendencia-agente` | oneshot no timer (21:30) | só `arquivoAvisos` |
 | `painel-bot` | sempre de pé | **não** |
 
@@ -526,7 +533,7 @@ Quem começa é **sempre o bot**, e ele começa depois de já ter decidido:
 4. o bot **valida de novo**, do lado dele, com código que nem importa o pacote `agente`. Quem
    tem as chaves não aceita nada só porque veio por um socket;
 5. a conversa inteira vira uma linha em `agente/dados/consultas.jsonl` — data, moeda, métricas
-   enviadas, resposta, decisão da regra, nível e decisão final. Só de acréscimo.
+   enviadas, resposta, decisão da regra, nível, decisão final e `prompt_id`. Só de acréscimo.
 
 **Por que a IA não pode saber o que a regra decidiu?** Porque uma opinião dada depois de ver a
 resposta não é uma segunda opinião, é um eco. Se daqui a seis meses o placar disser "a IA
@@ -535,6 +542,65 @@ concordou com a regra em 95% dos dias", esse número tem que significar alguma c
 **E se o cérebro estiver fora do ar?** O bot segue a regra e escreve o motivo no log e no
 `consultas.jsonl`. O mesmo vale pra timeout, JSON quebrado, HTTP 502 e resposta com ação
 inventada. A IA é um conselho; sem o conselho, o chefe decide igual.
+
+### O perfil do investidor
+
+Além das métricas e das manchetes, o cérebro pode receber **uma** coisa a mais: um texto seu com
+**objetivo, prazo, tolerância a risco e princípios**. É um arquivo pessoal, que mora **fora do
+repositório**, e o caminho vai em `services.tendencia-bot.agente.arquivoPerfil`. Só o serviço de
+consulta o recebe — nem o bot, nem o relatório, nem o painel.
+
+Um exemplo do tipo de coisa que vai nele (genérico, invente o seu):
+
+```markdown
+Objetivo: acumular patrimônio de longo prazo, sem precisar de renda mensal.
+Prazo: dez anos, sem data marcada para usar o dinheiro.
+Tolerância a risco: aguento ver a carteira cair pela metade sem vender; o que não aguento
+é perder tudo de uma vez por um motivo evitável.
+Princípios: nunca usar dinheiro emprestado; nunca mexer na reserva de emergência; preferir
+errar por ficar de fora a errar por entrar com pressa.
+Como uma análise me é útil: prefiro "não sei" a certeza inventada, e número a adjetivo.
+```
+
+**O que NÃO pode ir nele:** saldo, posição, quanto você tem, o que o bot comprou, o estado da
+carteira, a média de 200 dias, a distância até ela ou qualquer pista do que a regra decidiu. Não
+é frescura: o valor do modo sombra vem exatamente de a IA **não** saber a resposta antes de
+responder. Um perfil que conte a posição transforma a segunda opinião num eco da primeira.
+
+Os limites, todos tratados sem derrubar nada — se qualquer um deles pegar, a consulta segue
+**sem** perfil e o motivo vai pro log:
+
+| situação | o que acontece |
+|---|---|
+| opção não configurada | nada muda: o prompt é byte a byte o de antes do perfil existir |
+| arquivo não existe, ou ilegível | segue sem perfil, com o motivo |
+| mais de 6.000 caracteres | segue sem perfil — **inteiro ou nada**, nunca cortado pela metade |
+| perfil com frase de injeção | as defesas de saída continuam iguais: a resposta que obedecer é barrada |
+
+Editar o arquivo **não** exige reiniciar o serviço: ele relê quando a data de modificação muda.
+
+O perfil custa tempo de prompt: 549 palavras acrescentam ~870 tokens (+155%) e, no i5 sem GPU,
+cerca de **+1 minuto por moeda**. A conta está em
+[`pesquisa/agente/RESULTADO_MODELOS.md`](pesquisa/agente/RESULTADO_MODELOS.md).
+
+### O `prompt_id`: mudar o cérebro recomeça a contagem
+
+Cada resposta vem com um `prompt_id`: doze caracteres do sha256 de **quatro** coisas — a
+instrução de sistema, o molde do pedido, o texto do perfil e o nome do modelo. Mudou qualquer
+uma, mudou o id, e ele fica gravado em cada linha do `consultas.jsonl`.
+
+Para que serve: o `avaliar` mostra o placar **separado por cérebro**, e o critério do freio conta
+**só** as consultas do `prompt_id` de agora. Então trocar o modelo, mexer numa frase da instrução
+ou editar uma linha do perfil **zera a contagem dos seis meses**.
+
+É chato de propósito. Um placar de seis meses só quer dizer alguma coisa se a pergunta tiver sido
+a mesma o tempo todo; somar as respostas de dois cérebros diferentes dá um número que não é de
+nenhum dos dois. O histórico antigo não some — ele continua aparecendo, lado a lado, e as linhas
+gravadas antes de o `prompt_id` existir contam como um cérebro chamado `anterior`.
+
+```fish
+curl -s http://127.0.0.1:8766/saude    # mostra o prompt_id de agora e se há perfil carregado
+```
 
 ### Os três níveis (`services.tendencia-bot.ia.nivel`)
 
@@ -748,9 +814,14 @@ curl -s -m 4 http://(ip -4 addr show scope global | string match -rg 'inet (\S+)
   sobre "o modelo é melhor que a regra" precisa de meses — o `avaliar` avisa isso antes de mostrar
   qualquer porcentagem, e o critério pra ligar o freio exige seis.
 - **A IA custa tempo de rodada.** Cada consulta é uma resposta de modelo local: de segundos num
-  PC moderno a 9 minutos num i5 sem GPU, vezes duas moedas. O `TimeoutStartSec` do bot é
-  calculado pra caber as duas, mas uma máquina muito lenta pode transformar a rodada diária num
-  processo de meia hora. Se isso incomodar, o nível `desligado` devolve o bot de antes.
+  PC moderno a 9 minutos num i5 sem GPU, vezes duas moedas. Com perfil, mais ~1 minuto por moeda
+  naquela máquina. O `TimeoutStartSec` do bot é calculado pra caber as duas, mas uma máquina
+  muito lenta pode transformar a rodada diária num processo de meia hora. Se isso incomodar, o
+  nível `desligado` devolve o bot de antes.
+- **O perfil é um texto, não um contrato.** O modelo pode ignorá-lo, entendê-lo pela metade ou
+  dar peso demais a uma frase. Ele muda o tom e a ênfase da resposta; ele não garante nada. E
+  como ele entra no `prompt_id`, cada ajuste de redação recomeça a contagem dos seis meses — o
+  que na prática significa que o perfil precisa ficar parado para o placar andar.
 - **A simulação do freio é uma aproximação.** Ela usa só o que está no `consultas.jsonl`,
   reconstrói o alvo da regra a partir das decisões gravadas e não simula aporte semanal nem
   escorregão. Ela responde uma pergunta só — "o freio teria terminado pior?" — e não serve pra
