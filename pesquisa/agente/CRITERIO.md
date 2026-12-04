@@ -28,6 +28,27 @@ freio exige mexer no código do módulo, de propósito.
 
 ---
 
+## Antes das condições: de qual cérebro estamos falando
+
+Cada consulta é gravada com um **`prompt_id`** — doze caracteres do sha256 da instrução de
+sistema, do molde do pedido, do perfil do investidor e do nome do modelo. Mudou qualquer um dos
+quatro, mudou o id.
+
+**As quatro condições abaixo contam só as consultas do `prompt_id` de agora** (o da consulta mais
+recente). Trocar o modelo, mexer numa frase da instrução ou editar uma linha do perfil **recomeça
+a contagem do zero**.
+
+Isso é chato de propósito. Um placar de seis meses só quer dizer alguma coisa se a pergunta tiver
+sido a mesma o tempo todo; juntar as respostas de dois cérebros diferentes num número só produz
+um número que não é de nenhum dos dois. O `avaliar` continua mostrando o histórico de todos os
+cérebros, lado a lado — o que ele não faz é somá-los.
+
+As consultas gravadas antes de o `prompt_id` existir contam como um cérebro chamado `anterior`, e
+nunca são editadas.
+
+Os números não mudaram com essa regra: continuam 180 dias, 150 dias cobertos, 5 casos de freio e
+a simulação não podendo terminar pior. O que mudou é **quais consultas entram na conta**.
+
 ## As quatro condições
 
 Todas as quatro, ao mesmo tempo. `python -m agente avaliar` imprime cada uma com `[x]` ou `[ ]`
@@ -36,7 +57,7 @@ e termina dizendo **"CRITÉRIO ATINGIDO"** ou **"AINDA NÃO"**.
 ### 1. Seis meses entre a primeira e a última consulta limpa (180 dias)
 
 Uma consulta é **limpa** quando o serviço respondeu e a resposta passou nas duas validações (a do
-serviço e a do bot). Consulta que deu timeout, que voltou com JSON quebrado ou que foi recusada
+serviço e a do bot) — e, agora, quando ela é do `prompt_id` de agora. Consulta que deu timeout, que voltou com JSON quebrado ou que foi recusada
 **não conta** — ela mede a saúde da máquina, não a qualidade da opinião.
 
 Seis meses não é um número mágico: é o mínimo pra a amostra atravessar mais de um humor de
@@ -109,3 +130,4 @@ E se em qualquer momento o freio segurar uma compra que teria sido boa, isso apa
 | data | o que mudou | por quê |
 |---|---|---|
 | 2026-12-03 | versão original: 180 dias, 150 dias cobertos, 5 casos, simulação não pior | escrito antes do primeiro dia de dados |
+| 2026-12-03 | as condições passam a contar só as consultas do `prompt_id` de agora | o perfil do investidor entrou no prompt; sem essa regra, trocar o cérebro no meio do caminho aproveitaria a contagem de um cérebro que não existe mais. Os quatro números continuam os mesmos |

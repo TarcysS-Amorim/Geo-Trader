@@ -9,6 +9,11 @@ Para cada consulta já gravada no `agente/dados/consultas.jsonl`, olha o preço 
                                (menos de 2% pra qualquer lado) = acerto
   a IA concordou com a regra?  o que a regra fez naquele dia está gravado na mesma linha
 
+O placar vem separado POR CÉREBRO (o `prompt_id` gravado em cada consulta), e o critério do freio
+conta só as consultas do cérebro de agora. Trocar o modelo, mexer na instrução ou editar o perfil
+muda a pergunta — e a contagem de seis meses recomeça. É chato de propósito: é o preço de poder
+confiar no número no fim.
+
 A conclusão honesta, por enquanto, é "ainda não dá pra concluir nada". Um punhado de dias não
 diz se o modelo é bom: ele pode ter acertado por sorte, e as janelas de preço se sobrepõem.
 Por isso o aviso sobre o tamanho da amostra vem PRIMEIRO, antes de qualquer número.
@@ -62,6 +67,29 @@ def _preco_em(serie, dia):
         if chave in serie:
             return serie[chave]
     return None
+
+
+# ----------------------------------------------------------------- de qual cérebro é a consulta
+ANTERIOR = "anterior"            # as linhas gravadas antes de o prompt_id existir
+
+
+def prompt_id(registro):
+    """O cérebro que respondeu esta consulta. Linha antiga, sem o campo, vale como "anterior"."""
+    pid = registro.get("prompt_id") or (registro.get("resposta") or {}).get("prompt_id")
+    return str(pid) if pid else ANTERIOR
+
+
+def prompt_id_atual(registros):
+    """O cérebro de agora: o da consulta mais recente. É só ele que conta pro critério.
+
+    A régua é essa porque o critério só faz sentido com a pergunta constante: trocar o modelo,
+    mexer na instrução ou editar o perfil muda o que a IA responde. Juntar as duas séries daria
+    um número que não é de nenhum dos dois cérebros.
+    """
+    if not registros:
+        return ANTERIOR
+    mais_novo = max(registros, key=lambda r: (r.get("data") or "", r.get("quando") or ""))
+    return prompt_id(mais_novo)
 
 
 # ----------------------------------------------------------------- o freio, no retrovisor
@@ -212,11 +240,17 @@ def avaliar(pasta_dados=None, leitura=None, hoje=None, series=None):
     series = series if series is not None else series_de_fechamento(leitura)
 
     dias = {r["data"] for r in registros}
+    limite_freio = float(IA["freio_confianca_min"])
+
+    # O CRITÉRIO conta só o cérebro de agora. O placar mostra todos, separados.
+    atual = prompt_id_atual(registros)
+    do_atual = [r for r in registros if prompt_id(r) == atual]
+
     # "limpa" = o serviço respondeu e a resposta passou na validação das duas pontas
     com_resposta = [r for r in registros if r.get("resposta")]
-    dias_limpos = {r["data"] for r in com_resposta}
-    limite_freio = float(IA["freio_confianca_min"])
-    casos = [r for r in registros if freio_agiria(r, limite_freio)]
+    com_resposta_atual = [r for r in do_atual if r.get("resposta")]
+    dias_limpos = {r["data"] for r in com_resposta_atual}
+    casos = [r for r in do_atual if freio_agiria(r, limite_freio)]
     primeiro = min(dias_limpos, default=None)
     ultimo = max(dias_limpos, default=None)
     span = ((_dia(ultimo) - _dia(primeiro)).days + 1) if primeiro and ultimo else 0
@@ -240,7 +274,24 @@ def avaliar(pasta_dados=None, leitura=None, hoje=None, series=None):
                       "segurou_de_verdade": r.get("decisao_final") == "nada"}
                      for r in casos[-10:]],
                  "niveis": sorted({r.get("nivel", "?") for r in registros}),
+                 "prompt_id_atual": atual,
+                 "consultas_do_prompt_atual": len(do_atual),
+                 "prompts": {},
                  "janelas": {}, "itens": []}
+
+    # o placar separado por cérebro, pra dar pra ver quando a pergunta mudou
+    for r in registros:
+        pid = prompt_id(r)
+        p = resultado["prompts"].setdefault(
+            pid, {"consultas": 0, "com_resposta": 0, "dias": set(),
+                  "primeiro_dia": None, "ultimo_dia": None, "casos_de_freio": 0,
+                  "acertos_7d": 0, "julgadas_7d": 0, "atual": pid == atual})
+        p["consultas"] += 1
+        p["dias"].add(r["data"])
+        p["com_resposta"] += 1 if r.get("resposta") else 0
+        p["casos_de_freio"] += 1 if freio_agiria(r, limite_freio) else 0
+        p["primeiro_dia"] = min(p["primeiro_dia"] or r["data"], r["data"])
+        p["ultimo_dia"] = max(p["ultimo_dia"] or r["data"], r["data"])
 
     for janela in JANELAS:
         bons = total = concordou = 0
@@ -269,6 +320,9 @@ def avaliar(pasta_dados=None, leitura=None, hoje=None, series=None):
             bons += acertou
             concordou += mesmo_lado
             if janela == JANELAS[0]:
+                p = resultado["prompts"][prompt_id(r)]
+                p["julgadas_7d"] += 1
+                p["acertos_7d"] += 1 if acertou else 0
                 resultado["itens"].append({
                     "dia": dia, "moeda": simbolo, "acao": acao,
                     "confianca": (r["resposta"] or {}).get("confianca"),
@@ -283,7 +337,14 @@ def avaliar(pasta_dados=None, leitura=None, hoje=None, series=None):
             "concordou_com_a_regra_pct": round(100 * concordou / total, 1) if total else None,
         }
 
-    resultado["simulacao"] = simular(registros, series, limite_freio)
+    for p in resultado["prompts"].values():
+        p["dias"] = len(p["dias"])
+        p["acerto_7d_pct"] = (round(100 * p["acertos_7d"] / p["julgadas_7d"], 1)
+                              if p["julgadas_7d"] else None)
+
+    # a simulação também é só do cérebro de agora: misturar duas perguntas numa curva só
+    # produziria um número que não é de nenhuma das duas
+    resultado["simulacao"] = simular(do_atual, series, limite_freio)
     resultado["criterio"] = criterio(resultado)
     return resultado
 
@@ -302,6 +363,18 @@ def texto(resultado):
                   f"({resultado['consultas_sem_resposta']} sem resposta da IA) "
                   f"de {resultado['primeiro_dia']} a {resultado['ultimo_dia']} "
                   f"| nível: {', '.join(resultado['niveis']) or '—'}")
+
+    if len(resultado["prompts"]) > 1 or resultado["prompt_id_atual"] != ANTERIOR:
+        linhas.append(f"cérebro de agora (prompt_id): {resultado['prompt_id_atual']} — "
+                      f"{resultado['consultas_do_prompt_atual']} consulta(s). "
+                      f"Só elas contam pro critério.")
+        linhas.append("por cérebro:")
+        for pid, p in sorted(resultado["prompts"].items(),
+                             key=lambda kv: (kv[1]["ultimo_dia"] or "", kv[0])):
+            acerto = "—" if p["acerto_7d_pct"] is None else f"{p['acerto_7d_pct']}%"
+            linhas.append(f"  {pid}{' (atual)' if p['atual'] else ''}: {p['consultas']} consulta(s)"
+                          f" em {p['dias']} dia(s), de {p['primeiro_dia']} a {p['ultimo_dia']} | "
+                          f"acerto 7d {acerto} | casos de freio: {p['casos_de_freio']}")
     for nome, j in resultado["janelas"].items():
         if not j["consultas_julgadas"]:
             linhas.append(f"  {nome}: nenhuma consulta velha o bastante pra julgar ainda")
@@ -346,7 +419,8 @@ def texto(resultado):
     # ------------------------------------------------------------- o critério
     c = resultado["criterio"]
     linhas.append("")
-    linhas.append(f"CRITÉRIO PRA LIGAR O FREIO ({c['arquivo']}): "
+    linhas.append(f"CRITÉRIO PRA LIGAR O FREIO ({c['arquivo']}), contando SÓ o cérebro "
+                  f"{resultado['prompt_id_atual']}: "
                   + ("CRITÉRIO ATINGIDO." if c["atingido"] else "AINDA NÃO."))
     for item in c["itens"]:
         linhas.append(f"  [{'x' if item['ok'] else ' '}] {item['nome']}: {item['detalhe']}")

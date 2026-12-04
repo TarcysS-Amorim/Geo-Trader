@@ -154,8 +154,9 @@ class TesteOQueSai(unittest.TestCase):
         self.assertEqual(corpo["confianca"], 0.8)
         self.assertIsInstance(corpo["motivos"], list)
         self.assertIsInstance(corpo["manchetes_usadas"], list)
+        self.assertRegex(corpo["prompt_id"], r"^[0-9a-f]{12}$")
         self.assertEqual(set(corpo) - {"acao", "confianca", "motivos", "manchetes_usadas",
-                                       "detalhes"}, set())
+                                       "prompt_id", "detalhes"}, set())
 
     def test_prompt_leva_as_manchetes_marcadas_como_dado(self):
         r, _d, erro, prompt = self._consulta(resposta())
@@ -181,6 +182,15 @@ class TesteOQueSai(unittest.TestCase):
         self.assertEqual(codigo, 200)
         self.assertTrue(corpo["ok"])
         self.assertEqual(corpo["modelo"], "modelo-de-teste")
+        self.assertRegex(corpo["prompt_id"], r"^[0-9a-f]{12}$")
+        self.assertFalse(corpo["com_perfil"])
+
+    def test_prompt_id_da_saude_e_o_mesmo_da_resposta(self):
+        """Quem olha o /saude tem que ver o id que vai ser gravado nas consultas."""
+        with OllamaFalso([resposta()]) as ollama, Servico(config(ollama.url)) as s:
+            do_saude = s.ver("/saude")[1]["prompt_id"]
+            da_resposta = s.pedir(PEDIDO_BOM)[1]["prompt_id"]
+        self.assertEqual(do_saude, da_resposta)
 
     def test_caminho_desconhecido_e_404(self):
         with OllamaFalso([]) as ollama, Servico(config(ollama.url)) as s:

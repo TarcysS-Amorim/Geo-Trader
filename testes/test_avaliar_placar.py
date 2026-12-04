@@ -27,15 +27,19 @@ def dia(n, base="2026-01-01"):
 
 
 def consulta(n, moeda="BTC/USDT", regra="nada", acao="esperar", confianca=0.9, preco=100.0,
-             nivel="sombra", resposta=True, final=None):
-    return {"data": dia(n), "quando": f"{dia(n)}T00:10:00", "modo": "papel", "moeda": moeda,
-            "nivel": nivel,
-            "metricas_enviadas": {"simbolo": moeda, "preco": preco},
-            "resposta": ({"acao": acao, "confianca": confianca, "motivos": [],
-                          "manchetes_usadas": []} if resposta else None),
-            "erro": None if resposta else "modelo: TimeoutError",
-            "decisao_regra": regra, "decisao_final": final or regra,
-            "motivo_final": "teste", "versao": 1}
+             nivel="sombra", resposta=True, final=None, pid=None):
+    linha = {"data": dia(n), "quando": f"{dia(n)}T00:10:00", "modo": "papel", "moeda": moeda,
+             "nivel": nivel,
+             "metricas_enviadas": {"simbolo": moeda, "preco": preco},
+             "resposta": ({"acao": acao, "confianca": confianca, "motivos": [],
+                           "manchetes_usadas": []} if resposta else None),
+             "erro": None if resposta else "modelo: TimeoutError",
+             "decisao_regra": regra, "decisao_final": final or regra,
+             "motivo_final": "teste", "versao": 1}
+    if pid:                                   # linha da v2; sem isto, é uma linha antiga
+        linha["prompt_id"] = pid
+        linha["versao"] = 2
+    return linha
 
 
 def escrever(pasta, registros):
@@ -215,6 +219,67 @@ class TesteCriterio(unittest.TestCase):
         self.assertEqual(av.CASOS_DE_FREIO, 5)
         for numero in ("180", "150", "5"):
             self.assertIn(numero, texto)
+
+
+class TestePorCerebro(unittest.TestCase):
+    """O placar separado por prompt_id, e o critério contando só o cérebro de agora."""
+
+    def _resultado(self, registros, series=None, hoje=None):
+        with Caixa() as caixa:
+            dados = os.path.join(caixa.pasta, "dados")
+            escrever(dados, registros)
+            return av.avaliar(pasta_dados=dados, hoje=hoje or dia(400), series=series or {})
+
+    def test_linha_antiga_sem_prompt_id_vale_como_anterior(self):
+        r = self._resultado([consulta(0), consulta(1)])
+        self.assertEqual(r["prompt_id_atual"], av.ANTERIOR)
+        self.assertEqual(list(r["prompts"]), [av.ANTERIOR])
+        self.assertEqual(r["prompts"][av.ANTERIOR]["consultas"], 2)
+        self.assertEqual(r["consultas_gravadas"], 2, "a linha antiga parou de ser lida")
+
+    def test_placar_separa_os_cerebros(self):
+        registros = [consulta(0), consulta(1, pid="aaaaaaaaaaaa"),
+                     consulta(2, pid="bbbbbbbbbbbb"), consulta(3, pid="bbbbbbbbbbbb")]
+        r = self._resultado(registros)
+        self.assertEqual(set(r["prompts"]), {av.ANTERIOR, "aaaaaaaaaaaa", "bbbbbbbbbbbb"})
+        self.assertEqual(r["prompt_id_atual"], "bbbbbbbbbbbb")
+        self.assertEqual(r["prompts"]["bbbbbbbbbbbb"]["consultas"], 2)
+        self.assertTrue(r["prompts"]["bbbbbbbbbbbb"]["atual"])
+        self.assertFalse(r["prompts"]["aaaaaaaaaaaa"]["atual"])
+        self.assertEqual(r["consultas_do_prompt_atual"], 2)
+
+    def test_trocar_de_cerebro_recomeca_a_contagem(self):
+        """200 dias de um cérebro e 2 dias do novo: o critério volta a zero."""
+        precos, velhos = {}, []
+        preco = 100.0
+        for n in range(200):
+            precos[dia(n)] = preco
+            if n % 40 == 0:
+                velhos.append(consulta(n, regra="comprar", acao="esperar", confianca=0.95,
+                                       preco=preco, pid="aaaaaaaaaaaa"))
+                preco *= 0.7
+            else:
+                velhos.append(consulta(n, regra="nada", acao="esperar", confianca=0.1,
+                                       preco=preco, pid="aaaaaaaaaaaa"))
+        antes = self._resultado(velhos, {"BTC/USDT": precos})
+        self.assertTrue(antes["criterio"]["atingido"], "o caso de controle não atinge o critério")
+
+        precos[dia(200)] = preco
+        precos[dia(201)] = preco
+        novos = velhos + [consulta(200, preco=preco, pid="bbbbbbbbbbbb"),
+                          consulta(201, preco=preco, pid="bbbbbbbbbbbb")]
+        depois = self._resultado(novos, {"BTC/USDT": precos})
+        self.assertEqual(depois["prompt_id_atual"], "bbbbbbbbbbbb")
+        self.assertFalse(depois["criterio"]["atingido"],
+                         "trocar o cérebro não recomeçou a contagem")
+        self.assertEqual(depois["casos_de_freio"], 0, "contou caso de freio do cérebro velho")
+        self.assertEqual(depois["dias_com_consulta_limpa"], 2)
+        # e o histórico do cérebro velho continua visível no placar
+        self.assertEqual(depois["prompts"]["aaaaaaaaaaaa"]["consultas"], 200)
+        texto = "\n".join(av.texto(depois))
+        self.assertIn("bbbbbbbbbbbb", texto)
+        self.assertIn("aaaaaaaaaaaa", texto)
+        self.assertIn("Só elas contam pro critério", texto)
 
 
 if __name__ == "__main__":

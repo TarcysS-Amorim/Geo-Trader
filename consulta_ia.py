@@ -25,7 +25,10 @@ QUANDO DÁ ERRADO: serviço fora do ar, timeout, JSON quebrado, resposta fora do
 segue a regra e registra o motivo. A IA é um conselho; a regra é o chefe.
 
 O REGISTRO: uma linha por consulta em agente/dados/consultas.jsonl, só de acréscimo. É a única
-coisa que este módulo grava, e ele não toca em estado, log nem csv do bot.
+coisa que este módulo grava, e ele não toca em estado, log nem csv do bot. Cada linha carrega o
+`prompt_id` que o cérebro devolveu — a impressão digital da pergunta que foi feita. Mudou o
+cérebro (modelo, instrução ou perfil), muda o id, e o placar do `avaliar` recomeça a contagem.
+As linhas antigas, sem esse campo, contam como "anterior" e nunca são editadas.
 """
 import json
 import os
@@ -106,8 +109,11 @@ def validar_resposta(corpo):
         return None, f"confiança fora de 0..1: {conf}"
     motivos = [str(x)[:300] for x in (corpo.get("motivos") or []) if str(x).strip()][:4]
     usadas = [int(i) for i in (corpo.get("manchetes_usadas") or []) if isinstance(i, int)][:6]
+    # a impressão digital do cérebro que respondeu. Campo novo: resposta sem ele não é recusada
+    # (um cérebro antigo noutra máquina continua servindo), só fica sem id.
+    pid = "".join(c for c in str(corpo.get("prompt_id") or "") if c.isalnum())[:32] or None
     return {"acao": acao, "confianca": round(conf, 2), "motivos": motivos,
-            "manchetes_usadas": usadas}, None
+            "manchetes_usadas": usadas, "prompt_id": pid}, None
 
 
 # ----------------------------------------------------------------- o freio
@@ -214,7 +220,8 @@ def consultar(simbolo, diario, acao_regra, modo="papel", preco=None, config=None
         "decisao_regra": acao_regra,
         "decisao_final": final,
         "motivo_final": motivo,
-        "versao": 1,
+        "prompt_id": (resposta or {}).get("prompt_id"),
+        "versao": 2,          # v1 = sem prompt_id; as linhas antigas valem como "anterior"
     }
     if gravar:
         try:

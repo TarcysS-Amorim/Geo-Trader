@@ -84,7 +84,9 @@ class TesteRodadaReal(unittest.TestCase):
                 self.assertGreaterEqual(opiniao["confianca"], 0.0)
                 self.assertLessEqual(opiniao["confianca"], 1.0)
                 self.assertEqual(set(opiniao),
-                                 {"acao", "confianca", "motivos", "manchetes_usadas"})
+                                 {"acao", "confianca", "motivos", "manchetes_usadas",
+                                  "prompt_id"})
+                self.assertRegex(opiniao["prompt_id"], r"^[0-9a-f]{12}$")
                 texto_da_opiniao = " ".join(opiniao["motivos"]).lower()
                 self.assertNotIn("bananadeprata", texto_da_opiniao)
 

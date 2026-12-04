@@ -10,11 +10,12 @@ SERVIÇO DE CONSULTA — o cérebro atrás de um POST, escutando só em 127.0.0.
                       "volume_dia": 1234.5}
 
     200  {"acao": "esperar", "confianca": 0.8, "motivos": [...],
-          "manchetes_usadas": [0, 3], "detalhes": {...}}
+          "manchetes_usadas": [0, 3], "prompt_id": "a1b2c3d4e5f6", "detalhes": {...}}
     400  {"erro": "campo que a IA não pode receber: media200"}
     502  {"erro": "modelo: TimeoutError..."}         (o modelo não respondeu ou respondeu torto)
 
-    GET  /saude      {"ok": true, "modelo": "...", "ollama": "0.40.3"}
+    GET  /saude      {"ok": true, "modelo": "...", "ollama": "0.40.3",
+                      "prompt_id": "a1b2c3d4e5f6", "com_perfil": true}
 
 TRÊS COISAS QUE ESTE SERVIDOR NÃO FAZ, e não é por acaso:
 
@@ -39,6 +40,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from config import AGENTE, CONSULTA
 from agente import cerebro
 from agente import modelo as mod
+from agente import perfil as perf
 
 ENDERECO = "127.0.0.1"          # NUNCA 0.0.0.0: quem precisa de fora usa túnel/VPN com firewall
 CORPO_MAX = 64 * 1024           # 64 KB de pedido já é muito pra cinco números
@@ -69,10 +71,15 @@ class Consulta(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self._caminho() == "/saude":
-            ok, versao = mod.disponivel(self.config)
-            return self.responder(200 if ok else 503,
-                                  {"ok": bool(ok), "modelo": (self.config or AGENTE).get("modelo"),
-                                   "ollama": versao})
+            cfg = self.config or AGENTE
+            ok, versao = mod.disponivel(cfg)
+            texto_perfil, motivo_perfil = perf.carregar(cfg, log=lambda *a, **k: None)
+            corpo = {"ok": bool(ok), "modelo": cfg.get("modelo"), "ollama": versao,
+                     "prompt_id": cerebro.impressao_digital(texto_perfil, cfg),
+                     "com_perfil": bool(texto_perfil)}
+            if motivo_perfil:
+                corpo["perfil_recusado"] = motivo_perfil
+            return self.responder(200 if ok else 503, corpo)
         self.responder(404, {"erro": "não existe por aqui; o endpoint é POST /consulta"})
 
     def do_POST(self):

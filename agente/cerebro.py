@@ -23,7 +23,11 @@ que aceitar em silêncio uma informação que não devia ter atravessado.
 O QUE SAI, sempre no mesmo formato:
 
     {"acao": "comprar|vender|esperar", "confianca": 0.0..1.0,
-     "motivos": ["...", "..."], "manchetes_usadas": [0, 3]}
+     "motivos": ["...", "..."], "manchetes_usadas": [0, 3], "prompt_id": "a1b2c3d4e5f6"}
+
+O `prompt_id` é a impressão digital deste cérebro: instrução de sistema + molde do pedido +
+perfil + nome do modelo. Mudou qualquer um dos quatro, mudou o id — e o placar do `avaliar`
+recomeça a contagem, porque a pergunta passou a ser outra.
 
 As manchetes são colhidas AQUI (o `noticias.coletar` do próprio agente), não vêm do bot: assim o
 bot não precisa de internet pra notícia e o texto de terceiros nunca passa pela máquina que tem
@@ -39,6 +43,7 @@ Se o modelo não responder, responder fora do formato, citar número que não fo
 obedecer a uma manchete, a consulta FALHA com um motivo. Nunca sai daqui uma resposta inventada
 pra tapar o buraco: sem opinião, o bot segue a regra — que é o comportamento certo.
 """
+import hashlib
 import json
 import time
 
@@ -87,6 +92,24 @@ SCHEMA = {
     },
     "required": ["acao", "confianca", "motivos"],
 }
+
+def impressao_digital(perfil=None, config=None):
+    """O `prompt_id`: 12 caracteres que identificam ESTE cérebro.
+
+    Entram na conta a instrução de sistema, o molde do pedido (com o bloco do perfil quando há
+    perfil), o texto do perfil e o nome do modelo. Mudar qualquer um dos quatro muda o id.
+
+    Pra que serve: o placar de seis meses só vale se a pergunta tiver sido a mesma o tempo todo.
+    Trocar o modelo, mexer numa frase da instrução ou editar uma linha do perfil muda o que a IA
+    responde — e misturar as duas séries no mesmo número seria comparar coisas diferentes. Com o
+    id gravado em cada consulta, o `avaliar` separa as séries sozinho e o critério do freio
+    recomeça a contagem.
+    """
+    cfg = config or AGENTE
+    molde = (BLOCO_PERFIL if perfil else "") + PEDIDO
+    cru = "\n\x00".join([mod.SISTEMA, molde, perfil or "sem-perfil", str(cfg.get("modelo") or "")])
+    return hashlib.sha256(cru.encode("utf-8")).hexdigest()[:12]
+
 
 # Campos aceitos no corpo do POST, além de "moeda". É a MESMA lista do `fatos.py` que o bot usa
 # pra montar a pergunta — as duas pontas do cabo falando a mesma língua.
@@ -152,11 +175,13 @@ def opinar(metricas, manchetes, config=None):
     pedido = prefixo + PEDIDO.format(
         moeda=moeda, metricas=json.dumps(metricas, ensure_ascii=False, indent=1),
         manchetes=bloco)
+    pid = impressao_digital(texto_perfil, cfg)
     detalhes = {"modelo": cfg.get("modelo"), "manchetes_lidas": len(usadas),
                 "manchetes_suspeitas": len(prot.manchetes_suspeitas(usadas)),
                 "metricas_enviadas": metricas,
                 "com_perfil": bool(texto_perfil),
                 "perfil_caracteres": len(texto_perfil or ""),
+                "prompt_id": pid,
                 "medidas": {}}
     if motivo_perfil:
         detalhes["perfil_recusado"] = motivo_perfil
@@ -186,7 +211,7 @@ def opinar(metricas, manchetes, config=None):
 
     usadas_idx = [i for i in opiniao["manchetes"] if 0 <= i < len(usadas)]
     resposta = {"acao": opiniao["acao"], "confianca": opiniao["confianca"],
-                "motivos": bons, "manchetes_usadas": usadas_idx}
+                "motivos": bons, "manchetes_usadas": usadas_idx, "prompt_id": pid}
     detalhes["manchetes_titulos"] = [prot.limpar_manchete(usadas[i]["titulo"]) for i in usadas_idx]
     detalhes["quando"] = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())
     return resposta, detalhes, None
